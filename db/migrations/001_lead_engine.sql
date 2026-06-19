@@ -208,6 +208,21 @@ CREATE INDEX IF NOT EXISTS business_leads_deleted_at_idx ON business_leads (dele
 CREATE INDEX IF NOT EXISTS lead_notes_lead_id_idx ON lead_notes (lead_id);
 CREATE INDEX IF NOT EXISTS audit_logs_org_created_idx ON audit_logs (organization_id, created_at DESC);
 
+INSERT INTO organizations (id, name)
+VALUES ('00000000-0000-0000-0000-000000000001', 'Default Lead Engine Workspace')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO users (id, organization_id, name, email, role, mfa_enabled)
+VALUES (
+  '00000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000001',
+  'Lead Engine Owner',
+  'owner@example.local',
+  'owner',
+  false
+)
+ON CONFLICT (organization_id, email) DO NOTHING;
+
 INSERT INTO industries (name, category)
 VALUES
   ('Cleaning', 'service'),
