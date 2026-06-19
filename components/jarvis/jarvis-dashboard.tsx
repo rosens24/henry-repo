@@ -27,7 +27,7 @@ export function JarvisDashboard() {
   const [approvalAction, setApprovalAction] = useState<ActionResult | null>(null);
   const [businessData, setBusinessData] = useState<BusinessData>(defaultBusinessData);
   const [showStartup, setShowStartup] = useState(true);
-  const [activeView, setActiveView] = useState<"dashboard" | "lead-engine" | "cleanz-crm" | "deals" | "health" | "data" | "voice">("dashboard");
+  const [activeView, setActiveView] = useState<"dashboard" | "lead-engine" | "builder-os" | "cleanz-crm" | "deals" | "health" | "data" | "voice">("dashboard");
   const commandInputRef = useRef<HTMLInputElement>(null);
 
   const isLoading = status === "thinking";
@@ -194,6 +194,12 @@ export function JarvisDashboard() {
             onClick={() => setActiveView("lead-engine")}
           />
           <MenuButton
+            active={activeView === "builder-os"}
+            icon={<LayoutDashboard className="size-4" />}
+            label="Builder OS"
+            onClick={() => setActiveView("builder-os")}
+          />
+          <MenuButton
             active={activeView === "deals"}
             icon={<Building2 className="size-4" />}
             label="Deals"
@@ -228,6 +234,8 @@ export function JarvisDashboard() {
         <CleanzCrmView key={`cleanz-${businessData.updatedAt}`} businessData={businessData} onBusinessDataChange={setBusinessData} />
       ) : activeView === "lead-engine" ? (
         <LeadEngineDashboard />
+      ) : activeView === "builder-os" ? (
+        <BuilderOsView />
       ) : activeView === "deals" ? (
         <CedarNeckDealsView key={`deals-${businessData.updatedAt}`} businessData={businessData} onBusinessDataChange={setBusinessData} />
       ) : activeView === "health" ? (
@@ -247,6 +255,101 @@ export function JarvisDashboard() {
       )}
 
     </DashboardShell>
+  );
+}
+
+function BuilderOsView() {
+  const modules = [
+    {
+      name: "Lead Engine",
+      state: "Live foundation",
+      detail: "Find businesses, score weak websites, call, follow up, close, and hand off to Garten-Berg.",
+    },
+    {
+      name: "Brand Engine",
+      state: "Spec ready",
+      detail: "Find UGC brand deals, draft pitches, track deliverables, invoices, contracts, renewals, and risk.",
+    },
+    {
+      name: "AI Builder",
+      state: "Next build",
+      detail: "Generate websites, pages, funnels, app screens, and UGC pitch pages from structured briefs.",
+    },
+    {
+      name: "Visual Editor",
+      state: "Planned",
+      detail: "Wix-like controls for sections, copy, media, CTAs, forms, colors, typography, spacing, and pages.",
+    },
+    {
+      name: "Deployments",
+      state: "Railway path",
+      detail: "Review, deploy, host, monitor, and connect projects to domains, env vars, and analytics.",
+    },
+    {
+      name: "Security Gate",
+      state: "Required",
+      detail: "Fail closed auth, no-store private APIs, vault-backed secrets, audit logs, and human approvals.",
+    },
+  ];
+
+  const pipeline = ["Find", "Research", "Generate", "Edit", "Review", "Deploy", "Sell", "Optimize"];
+
+  return (
+    <main className="grid flex-1 gap-2 p-2 xl:grid-cols-[minmax(520px,1fr)_360px]">
+      <HudSection title="Builder OS Command">
+        <section className="rounded-md border border-yellow-300/15 bg-black/45 p-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-yellow-200">Garten-Berg + Henry IV</p>
+          <h1 className="mt-3 max-w-4xl text-[clamp(2.4rem,6vw,5.6rem)] leading-[0.9] font-semibold text-white">
+            The operating system for building and selling digital assets.
+          </h1>
+          <p className="mt-5 max-w-3xl text-sm leading-6 text-zinc-300">
+            This combines lead generation, UGC brand deals, AI site and app generation, interactive editing,
+            deployment, CRM, analytics, vault security, and human-approved automation into one workflow for Shalom and Nate.
+          </p>
+        </section>
+
+        <div className="mt-2 grid grid-cols-4 gap-2 max-[900px]:grid-cols-2 max-[520px]:grid-cols-1">
+          {pipeline.map((step, index) => (
+            <article className="rounded-md border border-yellow-300/15 bg-black/45 p-3" key={step}>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">0{index + 1}</p>
+              <h3 className="mt-2 text-xl font-semibold text-white">{step}</h3>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-2 grid gap-2 md:grid-cols-2">
+          {modules.map((module) => (
+            <article className="rounded-md border border-yellow-300/15 bg-black/45 p-3" key={module.name}>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-lg font-semibold text-white">{module.name}</h3>
+                <span className="rounded-full border border-yellow-300/20 bg-yellow-300/10 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-yellow-50">
+                  {module.state}
+                </span>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-zinc-300">{module.detail}</p>
+            </article>
+          ))}
+        </div>
+      </HudSection>
+
+      <HudSection title="Non-Negotiables">
+        <div className="grid gap-2">
+          {[
+            "No private/prohibited scraping.",
+            "No outbound automation without human approval.",
+            "No browser-trusted role, user, or organization IDs in production.",
+            "No lead, brand, contract, invoice, or token data in cacheable API responses.",
+            "Every generated project gets security and deployment review before launch.",
+            "Secrets live in vault/env only, never frontend code.",
+          ].map((rule) => (
+            <label className="flex items-start gap-3 rounded-md border border-yellow-300/15 bg-black/45 p-3 text-sm leading-5 text-zinc-300" key={rule}>
+              <input className="mt-1 accent-yellow-300" type="checkbox" readOnly checked />
+              {rule}
+            </label>
+          ))}
+        </div>
+      </HudSection>
+    </main>
   );
 }
 
