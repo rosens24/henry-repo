@@ -130,11 +130,19 @@ export async function PATCH(request: NextRequest) {
 
 async function handleLeadEngine(_request: NextRequest, action: () => Promise<NextResponse>) {
   try {
-    return await action();
+    const response = await action();
+    response.headers.set("Cache-Control", "no-store, max-age=0");
+    return response;
   } catch (error) {
     const status = typeof error === "object" && error && "status" in error ? Number(error.status) : 500;
     const message = error instanceof Error ? error.message : "Lead Engine request failed.";
-    return NextResponse.json({ error: message }, { status: Number.isFinite(status) ? status : 500 });
+    return NextResponse.json(
+      { error: message },
+      {
+        status: Number.isFinite(status) ? status : 500,
+        headers: { "Cache-Control": "no-store, max-age=0" },
+      },
+    );
   }
 }
 

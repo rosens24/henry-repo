@@ -1,7 +1,7 @@
 import argon2 from "argon2";
 import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
-import type { LeadRole } from "@/lib/lead-engine/schemas";
+import { leadRoleSchema, type LeadRole } from "@/lib/lead-engine/schemas";
 
 const roleRank: Record<LeadRole, number> = {
   viewer: 0,
@@ -50,24 +50,42 @@ export function requireLeadRole(actor: LeadActor, minimumRole: LeadRole) {
 export function getLeadActor(request: NextRequest): LeadActor {
   const configuredToken = process.env.LEAD_ENGINE_ACCESS_TOKEN;
   const providedToken = request.headers.get("x-lead-engine-token") ?? "";
-  const isDevBypass = process.env.NODE_ENV !== "production" && process.env.LEAD_ENGINE_DEV_AUTH !== "false";
+  const isDevBypass =
+    process.env.NODE_ENV !== "production" &&
+    process.env.LEAD_ENGINE_DEV_AUTH === "true" &&
+    isLocalRequest(request);
 
   if (configuredToken && providedToken !== configuredToken && !isDevBypass) {
     throw Object.assign(new Error("Unauthorized"), { status: 401 });
   }
 
-  if (!configuredToken && process.env.NODE_ENV === "production") {
+  if (!configuredToken && !isDevBypass) {
     throw Object.assign(new Error("Lead Engine auth token is not configured."), { status: 503 });
   }
 
+  if (!isDevBypass && providedToken !== configuredToken) {
+    throw Object.assign(new Error("Unauthorized"), { status: 401 });
+  }
+
+  const role = isDevBypass
+    ? leadRoleSchema.catch("owner").parse(request.headers.get("x-lead-engine-role") || "owner")
+    : "owner";
+
   return {
-    userId: request.headers.get("x-lead-engine-user-id") || "00000000-0000-0000-0000-000000000001",
+    userId: isDevBypass
+      ? request.headers.get("x-lead-engine-user-id") || "00000000-0000-0000-0000-000000000001"
+      : "00000000-0000-0000-0000-000000000001",
     organizationId:
-      request.headers.get("x-lead-engine-organization-id") ||
+      (isDevBypass ? request.headers.get("x-lead-engine-organization-id") : null) ||
       process.env.LEAD_ENGINE_DEFAULT_ORG_ID ||
       "00000000-0000-0000-0000-000000000001",
-    role: (request.headers.get("x-lead-engine-role") as LeadRole | null) || "owner",
+    role,
   };
+}
+
+function isLocalRequest(request: NextRequest) {
+  const host = request.headers.get("host") ?? "";
+  return host.startsWith("localhost:") || host.startsWith("127.0.0.1:") || host.startsWith("[::1]:");
 }
 
 export function maskForAudit(value: string | null | undefined) {
