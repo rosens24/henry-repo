@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BriefcaseBusiness, Building2, ClipboardList, HeartPulse, LayoutDashboard, Mic2, Plus, Radio, Save, Trash2 } from "lucide-react";
+import { BriefcaseBusiness, Building2, ClipboardList, HeartPulse, LayoutDashboard, Mic2, PhoneCall, Plus, Radio, Save, Trash2 } from "lucide-react";
 import { ApprovalModal } from "@/components/jarvis/approval-modal";
 import { AiProviderStatus } from "@/components/dashboard/ai-provider-status";
 import { CommandInput } from "@/components/jarvis/command-input";
@@ -11,6 +11,7 @@ import { SettingsPanel, type DashboardTheme } from "@/components/dashboard/setti
 import { StartupAnimation } from "@/components/jarvis/startup-animation";
 import { RealtimeVoiceControl } from "@/components/voice/realtime-voice-control";
 import { VoiceControl } from "@/components/voice/voice-control";
+import { LeadEngineDashboard } from "@/components/lead-engine/lead-engine-dashboard";
 import { initialMessages } from "@/lib/mock-data/dashboard";
 import { defaultBusinessData, getCedarNeckDealGoal, getCleanzCrmGoal, parseListInput, type BusinessData, type CedarNeckDealRecord, type CleanzCompanyRecord, type HealthOperatingSystem } from "@/lib/business/business-data";
 import type { ActionResult } from "@/lib/actions/action-types";
@@ -26,7 +27,7 @@ export function JarvisDashboard() {
   const [approvalAction, setApprovalAction] = useState<ActionResult | null>(null);
   const [businessData, setBusinessData] = useState<BusinessData>(defaultBusinessData);
   const [showStartup, setShowStartup] = useState(true);
-  const [activeView, setActiveView] = useState<"dashboard" | "cleanz-crm" | "deals" | "health" | "data" | "voice">("dashboard");
+  const [activeView, setActiveView] = useState<"dashboard" | "lead-engine" | "cleanz-crm" | "deals" | "health" | "data" | "voice">("dashboard");
   const commandInputRef = useRef<HTMLInputElement>(null);
 
   const isLoading = status === "thinking";
@@ -187,6 +188,12 @@ export function JarvisDashboard() {
             onClick={() => setActiveView("cleanz-crm")}
           />
           <MenuButton
+            active={activeView === "lead-engine"}
+            icon={<PhoneCall className="size-4" />}
+            label="Lead Engine"
+            onClick={() => setActiveView("lead-engine")}
+          />
+          <MenuButton
             active={activeView === "deals"}
             icon={<Building2 className="size-4" />}
             label="Deals"
@@ -219,6 +226,8 @@ export function JarvisDashboard() {
         <DataInputView key={businessData.updatedAt} businessData={businessData} onBusinessDataChange={setBusinessData} />
       ) : activeView === "cleanz-crm" ? (
         <CleanzCrmView key={`cleanz-${businessData.updatedAt}`} businessData={businessData} onBusinessDataChange={setBusinessData} />
+      ) : activeView === "lead-engine" ? (
+        <LeadEngineDashboard />
       ) : activeView === "deals" ? (
         <CedarNeckDealsView key={`deals-${businessData.updatedAt}`} businessData={businessData} onBusinessDataChange={setBusinessData} />
       ) : activeView === "health" ? (
