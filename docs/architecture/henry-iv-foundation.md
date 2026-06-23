@@ -42,4 +42,3 @@ Approvals must remain action-specific. Broad or historical approval must never b
 ## Worker topology
 
 Worker Node A is intended for lead processing, authorized browser jobs, and batch queues. Worker Node B is intended for reports, monitoring, and backup execution. `npm run worker` sends bounded heartbeats and supports graceful termination. Run one process per machine with a unique `HENRY_WORKER_ID`.
-

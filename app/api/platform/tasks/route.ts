@@ -15,7 +15,6 @@ export async function GET(request: NextRequest) {
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status });
   return NextResponse.json({ tasks: getPlatformSnapshot().tasks });
 }
-
 export async function POST(request: NextRequest) {
   const access = authorizePlatformRequest(request, { write: true });
   if (!access.ok) return NextResponse.json({ error: access.error }, { status: access.status });
@@ -29,4 +28,3 @@ export async function POST(request: NextRequest) {
   const task = createDemoTask({ ...parsed.data, requiresApproval: approvalRequired });
   return NextResponse.json({ task, approvalRequired, mode: access.actor.demo ? "demo" : "live" }, { status: 201 });
 }
-

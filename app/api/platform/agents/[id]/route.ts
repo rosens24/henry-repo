@@ -19,4 +19,3 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   if (!agent) return NextResponse.json({ error: "Agent not found, disabled, or protected." }, { status: 409 });
   return NextResponse.json({ agent, mode: access.actor.demo ? "demo" : "live" });
 }
-

@@ -30,10 +30,8 @@ export function authorizePlatformRequest(request: NextRequest, options: { write?
 
   return { ok: true as const, actor: { id: "internal-owner", role: "owner", demo: false } satisfies ApiActor, rateLimit };
 }
-
 function safeEqual(left: string, right: string) {
   const leftHash = createHash("sha256").update(left).digest();
   const rightHash = createHash("sha256").update(right).digest();
   return timingSafeEqual(leftHash, rightHash);
 }
-

@@ -33,4 +33,3 @@ async function loop() {
 process.on("SIGINT", () => { stopped = true; });
 process.on("SIGTERM", () => { stopped = true; });
 void loop();
-

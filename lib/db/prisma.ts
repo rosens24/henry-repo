@@ -5,7 +5,6 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 export function isDatabaseConfigured() {
   return Boolean(process.env.DATABASE_URL?.trim());
 }
-
 export function getPrisma() {
   if (!isDatabaseConfigured()) {
     throw new Error("DATABASE_URL is not configured. HENRY IV is running in clearly labeled demo mode.");
@@ -17,4 +16,3 @@ export function getPrisma() {
 
   return globalForPrisma.prisma;
 }
-

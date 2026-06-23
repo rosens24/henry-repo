@@ -9,4 +9,3 @@ const sensitivePatterns = [
 export function requiresApproval(command: string) {
   return sensitivePatterns.some((pattern) => pattern.test(command));
 }
-

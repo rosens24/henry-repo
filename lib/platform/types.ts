@@ -10,7 +10,6 @@ export type AgentSummary = {
   tools: string[];
   enabled: boolean;
 };
-
 export type WorkerSummary = {
   id: string;
   name: string;
@@ -62,4 +61,3 @@ export type PlatformSnapshot = {
   activity: Array<{ id: string; label: string; detail: string; time: string; tone: "success" | "warning" | "info" }>;
   connectors: Array<{ name: string; category: string; status: "demo" | "ready" | "offline"; approvalRequired: boolean }>;
 };
-
