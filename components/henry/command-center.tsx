@@ -69,7 +69,7 @@ export function HenryCommandCenter() {
           <button className="rounded-lg border border-white/10 p-2 text-stone-400 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open navigation"><Menu className="size-4" /></button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{navItems.find((item) => item.id === view)?.label}</p>
-            <p className="hidden text-[11px] text-stone-500 sm:block">HENRY IV / Business operating system</p>
+            <p className="hidden text-[11px] text-stone-500 sm:block">HENRY IV / Hermes Agent business operating system</p>
           </div>
           <div className="rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-amber-200">{snapshot.mode} data</div>
           <button onClick={() => void refresh()} className="rounded-lg border border-white/10 p-2 text-stone-400 transition hover:text-white" aria-label="Refresh"><RefreshCw className="size-4" /></button>
@@ -95,7 +95,7 @@ export function HenryCommandCenter() {
 }
 
 function Brand() {
-  return <div className="flex items-center gap-3"><div className="henry-mark flex size-10 items-center justify-center rounded-xl border border-lime-200/30 bg-lime-300 text-black"><span className="font-display text-lg font-black">H</span></div><div><p className="font-display text-lg font-bold tracking-[0.12em]">HENRY <span className="text-lime-300">IV</span></p><p className="font-mono text-[9px] uppercase tracking-[0.25em] text-stone-600">Executive command</p></div></div>;
+  return <div className="flex items-center gap-3"><div className="henry-mark flex size-10 items-center justify-center rounded-xl border border-lime-200/30 bg-lime-300 text-black"><span className="font-display text-lg font-black">H</span></div><div><p className="font-display text-lg font-bold tracking-[0.12em]">HENRY <span className="text-lime-300">IV</span></p><p className="font-mono text-[9px] uppercase tracking-[0.2em] text-stone-600">Jarvis interface · Hermes</p></div></div>;
 }
 
 function CommandView({ snapshot, onSnapshotChange, onNotice }: { snapshot: PlatformSnapshot; onSnapshotChange: (value: PlatformSnapshot) => void; onNotice: (value: string) => void }) {
@@ -148,8 +148,9 @@ function CommandView({ snapshot, onSnapshotChange, onNotice }: { snapshot: Platf
     </section>
 
     <section className="rounded-2xl border border-white/[0.08] bg-[#0d100e] p-3 shadow-xl sm:p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1"><div className="flex items-center gap-2 text-[11px] text-stone-400"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-lime-300 opacity-40"/><span className="relative inline-flex size-2 rounded-full bg-lime-300"/></span><strong className="text-stone-200">Hermes voice is primary</strong><span className="text-stone-600">·</span><span>Ctrl+B in Hermes Desktop</span></div><span className="font-mono text-[9px] uppercase tracking-[0.14em] text-stone-600">Local mic below is fallback</span></div>
       <div className="flex items-end gap-2 rounded-xl border border-white/[0.08] bg-black/35 p-2 focus-within:border-lime-300/35">
-        <button onClick={startVoice} className={`flex size-11 shrink-0 items-center justify-center rounded-lg transition ${listening ? "animate-pulse bg-red-400 text-black" : "bg-white/[0.06] text-stone-300 hover:bg-white/10"}`} aria-label="Voice command"><Mic className="size-4" /></button>
+        <button onClick={startVoice} className={`flex size-11 shrink-0 items-center justify-center rounded-lg transition ${listening ? "animate-pulse bg-red-400 text-black" : "bg-white/[0.06] text-stone-300 hover:bg-white/10"}`} aria-label="Browser fallback voice command"><Mic className="size-4" /></button>
         <textarea value={command} onChange={(event) => setCommand(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void runTask(); } }} rows={1} placeholder="Direct HENRY IV — find leads, prepare a report, draft a website…" className="min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-sm text-white outline-none placeholder:text-stone-600" />
         <button onClick={() => void runTask()} disabled={submitting || command.trim().length < 3} className="flex h-11 items-center gap-2 rounded-lg bg-lime-300 px-4 text-sm font-bold text-black transition hover:bg-lime-200 disabled:cursor-not-allowed disabled:opacity-35"><span className="hidden sm:inline">Run task</span>{submitting ? <RefreshCw className="size-4 animate-spin" /> : <ArrowUpRight className="size-4" />}</button>
       </div>

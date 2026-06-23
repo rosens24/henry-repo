@@ -10,6 +10,8 @@ HENRY IV is split into five explicit layers:
 4. Prisma maps durable business state to PostgreSQL. Railway Postgres and Supabase Postgres are both supported through `DATABASE_URL`.
 5. Connectors remain read-only or demo-only until configured and explicitly approved. Browser tasks pause at CAPTCHA or verification boundaries.
 
+Hermes Agent is the primary agent harness and native voice runtime. HENRY IV is the operating identity, and its restrained JARVIS-inspired presence is defined in the Hermes `SOUL.md`. Hermes Desktop owns microphone capture, local Whisper transcription, TTS, memory, skills, and browser tools. The Next.js application remains the visual command center and approval surface.
+
 The first implementation uses an in-process demo store so the full UI is usable without credentials. This is intentionally labeled `DEMO DATA`. The Prisma schema and initial migration are ready; the next persistence slice should replace the demo store with repository implementations against Prisma.
 
 ## Data model

@@ -13,7 +13,7 @@ export const demoSnapshot: PlatformSnapshot = {
     { label: "Needs approval", value: "4", delta: "2 high priority", tone: "warning" },
   ],
   agents: [
-    { id: "henry", name: "HENRY IV", role: "CEO / orchestration", status: "online", currentTask: "Monitoring operating plan", lastRun: "Now", successRate: 99.1, failures: 1, tools: ["Planner", "Delegation", "Approvals"], enabled: true },
+    { id: "henry", name: "HENRY IV", role: "CEO / Hermes orchestration harness", status: "online", currentTask: "Monitoring operating plan", lastRun: "Now", successRate: 99.1, failures: 1, tools: ["Hermes Voice", "Planner", "Delegation", "Approvals"], enabled: true },
     { id: "lead-hunter", name: "Lead Hunter", role: "Public opportunity research", status: "working", currentTask: "Qualifying NY service companies", lastRun: "2m ago", successRate: 94.8, failures: 3, tools: ["Public web", "Website detection", "CSV"], enabled: true },
     { id: "website-builder", name: "Website Builder", role: "Garten-Berg delivery", status: "online", currentTask: "Waiting for approved lead", lastRun: "18m ago", successRate: 97.4, failures: 2, tools: ["Templates", "SEO", "Preview deploy"], enabled: true },
     { id: "crm", name: "CRM", role: "Pipeline operations", status: "online", currentTask: "Scheduling follow-ups", lastRun: "4m ago", successRate: 99.4, failures: 0, tools: ["Contacts", "Pipeline", "Reminders"], enabled: true },
@@ -50,6 +50,7 @@ export const demoSnapshot: PlatformSnapshot = {
     { id: "a4", label: "CAPTCHA checkpoint", detail: "Browser task paused; no bypass attempted", time: "1h", tone: "warning" },
   ],
   connectors: [
+    { name: "Hermes Agent", category: "Agent runtime", status: "ready", approvalRequired: true },
     { name: "Stripe", category: "Revenue", status: "demo", approvalRequired: true },
     { name: "RevenueCat", category: "Revenue", status: "demo", approvalRequired: true },
     { name: "Meta Ads", category: "Marketing", status: "demo", approvalRequired: true },
