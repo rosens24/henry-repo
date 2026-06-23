@@ -19,7 +19,77 @@ body {
 
 body {
   overflow-x: hidden;
-  font-family: Inter, Arial, Helvetica, sans-serif;
+  font-family: "IBM Plex Sans", "Aptos", sans-serif;
+}
+
+.font-display {
+  font-family: "Bahnschrift", "Arial Narrow", sans-serif;
+}
+
+.font-mono {
+  font-family: "IBM Plex Mono", "Cascadia Code", monospace;
+}
+
+.henry-shell {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 74% -20%, rgba(190, 242, 100, 0.08), transparent 34%),
+    linear-gradient(180deg, #090b0a, #070807 60%, #050605);
+}
+
+.henry-shell::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 72%);
+}
+
+.henry-noise {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+}
+
+.henry-mark {
+  box-shadow: 0 0 34px rgba(190, 242, 100, 0.18), inset 0 0 0 1px rgba(255,255,255,0.3);
+}
+
+.status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: max-content;
+  border-radius: 999px;
+  padding: 0.25rem 0.5rem;
+  font-family: "IBM Plex Mono", "Cascadia Code", monospace;
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a8a29e;
+  background: rgba(255,255,255,0.045);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.status-dot::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.status-online, .status-working, .status-running, .status-completed, .status-busy { color: #bef264; background: rgba(190,242,100,0.07); border-color: rgba(190,242,100,0.14); }
+.status-working, .status-running, .status-busy { color: #7dd3fc; background: rgba(125,211,252,0.07); border-color: rgba(125,211,252,0.14); }
+.status-waiting_approval, .status-queued { color: #fde68a; background: rgba(253,230,138,0.07); border-color: rgba(253,230,138,0.14); }
+.status-failed, .status-error { color: #fca5a5; background: rgba(252,165,165,0.07); border-color: rgba(252,165,165,0.14); }
+.status-paused, .status-offline { color: #78716c; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
 
 button,

@@ -1,5 +1,5 @@
-import { JarvisDashboard } from "@/components/jarvis/jarvis-dashboard";
+import { HenryCommandCenter } from "@/components/henry/command-center";
 
 export default function Home() {
-  return <JarvisDashboard />;
+  return <HenryCommandCenter />;
 }
