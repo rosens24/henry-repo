@@ -1,0 +1,354 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  OPERATOR
+  VIEWER
+}
+
+enum AgentStatus {
+  ONLINE
+  WORKING
+  PAUSED
+  OFFLINE
+  ERROR
+}
+
+enum WorkerStatus {
+  ONLINE
+  BUSY
+  PAUSED
+  OFFLINE
+  ERROR
+}
+
+enum TaskStatus {
+  QUEUED
+  RUNNING
+  WAITING_APPROVAL
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum WebsiteStatus {
+  FOUND
+  NOT_FOUND
+  NEEDS_REVIEW
+}
+
+enum PipelineStage {
+  NEW
+  QUALIFIED
+  CONTACTED
+  DISCOVERY
+  PROPOSAL
+  WON
+  LOST
+}
+
+enum ConnectorStatus {
+  DEMO
+  CONFIGURED
+  HEALTHY
+  DEGRADED
+  DISABLED
+}
+
+enum SupportStatus {
+  OPEN
+  PENDING
+  ESCALATED
+  RESOLVED
+  CLOSED
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String
+  passwordHash String
+  role         Role         @default(OPERATOR)
+  disabled     Boolean      @default(false)
+  sessions     Session[]
+  tasks        Task[]       @relation("TaskCreator")
+  approvals    Approval[]   @relation("ApprovalActor")
+  auditEvents  AuditEvent[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  ipHash    String?
+  userAgent String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model Agent {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  description String
+  status      AgentStatus @default(OFFLINE)
+  enabled     Boolean     @default(true)
+  tools       String[]
+  currentTask String?
+  successful  Int         @default(0)
+  failed      Int         @default(0)
+  lastRunAt   DateTime?
+  tasks       Task[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model WorkerNode {
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  name          String
+  platform      String
+  status        WorkerStatus @default(OFFLINE)
+  assignedQueue String
+  currentTask   String?
+  jobsCompleted Int          @default(0)
+  jobsFailed    Int          @default(0)
+  lastHeartbeat DateTime?
+  cpuPercent    Float?
+  gpuPercent    Float?
+  ramPercent    Float?
+  tasks         Task[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Task {
+  id               String      @id @default(cuid())
+  title            String
+  description      String
+  status           TaskStatus  @default(QUEUED)
+  priority         Priority    @default(NORMAL)
+  queue            String      @default("default")
+  agentId          String?
+  workerId         String?
+  createdById      String?
+  attemptCount     Int         @default(0)
+  maxAttempts      Int         @default(3)
+  idempotencyKey   String?     @unique
+  requiresApproval Boolean     @default(false)
+  input            Json?
+  output           Json?
+  errorMessage     String?
+  scheduledFor     DateTime?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  agent            Agent?      @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  worker           WorkerNode? @relation(fields: [workerId], references: [id], onDelete: SetNull)
+  createdBy        User?       @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  approvals        Approval[]
+  logs             TaskLog[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([status, priority, createdAt])
+  @@index([agentId, status])
+  @@index([workerId, status])
+}
+
+model TaskLog {
+  id        String   @id @default(cuid())
+  taskId    String
+  level     String
+  message   String
+  metadata  Json?
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([taskId, createdAt])
+}
+
+model Approval {
+  id          String         @id @default(cuid())
+  taskId      String
+  status      ApprovalStatus @default(PENDING)
+  actionType  String
+  riskSummary String
+  requestedBy String
+  actorId     String?
+  decidedAt   DateTime?
+  expiresAt   DateTime
+  task        Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor       User?          @relation("ApprovalActor", fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+
+  @@index([status, expiresAt])
+}
+
+model Company {
+  id              String           @id @default(cuid())
+  name            String
+  industry        String
+  phone           String?
+  email           String?
+  address         String?
+  city            String?
+  state           String?
+  websiteUrl      String?
+  websiteStatus   WebsiteStatus    @default(NEEDS_REVIEW)
+  stage           PipelineStage    @default(NEW)
+  source          String
+  owner           String?
+  notes           String?
+  tags            String[]
+  completed       Boolean          @default(false)
+  confidence      Float?
+  lastContacted   DateTime?
+  followUpAt      DateTime?
+  contacts        Contact[]
+  websiteProjects WebsiteProject[]
+  supportTickets  SupportTicket[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([state, city, industry])
+  @@index([stage, followUpAt])
+  @@index([websiteStatus])
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  companyId String?
+  name      String
+  email     String?
+  phone     String?
+  title     String?
+  notes     String?
+  tags      String[]
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WebsiteProject {
+  id          String   @id @default(cuid())
+  companyId   String
+  status      String
+  previewUrl  String?
+  repository  String?
+  seoMetadata Json?
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SupportTicket {
+  id          String        @id @default(cuid())
+  companyId   String?
+  subject     String
+  description String
+  status      SupportStatus @default(OPEN)
+  priority    Priority      @default(NORMAL)
+  channel     String
+  assignedTo  String?
+  draftReply  String?
+  company     Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model KnowledgeEntry {
+  id         String   @id @default(cuid())
+  namespace  String
+  title      String
+  content    String
+  version    Int      @default(1)
+  tags       String[]
+  source     String
+  searchable Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([namespace, updatedAt])
+}
+
+model Briefing {
+  id           String    @id @default(cuid())
+  period       String
+  title        String
+  content      Json
+  generatedAt  DateTime  @default(now())
+  scheduledFor DateTime?
+  deliveredAt  DateTime?
+
+  @@index([period, generatedAt])
+}
+
+model Connector {
+  id               String          @id @default(cuid())
+  slug             String          @unique
+  name             String
+  category         String
+  status           ConnectorStatus @default(DEMO)
+  readOnly         Boolean         @default(true)
+  requiresApproval Boolean         @default(true)
+  lastHealthAt     DateTime?
+  metadata         Json?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model MetricSnapshot {
+  id         String   @id @default(cuid())
+  source     String
+  period     String
+  metrics    Json
+  demo       Boolean  @default(true)
+  capturedAt DateTime @default(now())
+
+  @@index([source, capturedAt])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorType  String
+  action     String
+  resource   String
+  resourceId String?
+  outcome    String
+  riskLevel  String
+  ipHash     String?
+  metadata   Json?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([resource, resourceId])
+}
