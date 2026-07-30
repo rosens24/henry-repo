@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const parsed = requestSchema.safeParse(body);
 
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid Henry IV request.", issues: parsed.error.flatten().fieldErrors }, { status: 400 });
+    return NextResponse.json({ error: "Invalid Leo request.", issues: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
 
   const result = await runJarvisCommand(parsed.data);

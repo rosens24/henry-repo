@@ -10,9 +10,16 @@ export async function GET() {
     checkGeminiBridgeHealth(),
     checkOpenAiBridgeHealth(),
   ]);
+  const providerPreference = (process.env.AI_TEXT_PROVIDER || "auto").toLowerCase();
+  const aiProvider = resolveAiProvider(providerPreference, {
+    gemini: geminiHealth.connected,
+    openai: openAiHealth.connected,
+    xai: xaiHealth.connected,
+  });
 
   return NextResponse.json({
-    aiProvider: xaiHealth.connected ? "xai" : geminiHealth.connected ? "gemini" : openAiHealth.connected ? "openai" : "none",
+    aiProvider,
+    aiProviderPreference: providerPreference,
     aiConnected: xaiHealth.connected || geminiHealth.connected || openAiHealth.connected,
     xaiConfigured: isXaiBridgeConfigured(),
     xaiConnected: xaiHealth.connected,
@@ -30,4 +37,15 @@ export async function GET() {
     connectors: getBotConnectorStatuses(),
     generatedAt: new Date().toISOString(),
   });
+}
+
+function resolveAiProvider(preference: string, connected: { gemini: boolean; openai: boolean; xai: boolean }) {
+  if (preference === "gemini") return connected.gemini ? "gemini" : "none";
+  if (preference === "openai") return connected.openai ? "openai" : "none";
+  if (preference === "xai") return connected.xai ? "xai" : "none";
+  if (connected.gemini) return "gemini";
+  if (connected.openai) return "openai";
+  if (connected.xai) return "xai";
+
+  return "none";
 }

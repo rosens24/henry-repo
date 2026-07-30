@@ -60,14 +60,14 @@ export function AiProviderStatus() {
   async function runAgentTest() {
     setLoading(true);
     setTestResult(null);
-    setStatusText("Running Henry IV live agent test...");
+    setStatusText("Running Leo live agent test...");
 
     try {
       const response = await fetch("/api/jarvis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          command: "Henry IV live test: answer in one short sentence and name the active AI provider.",
+          command: "Leo live test: answer in one short sentence and name the active AI provider.",
           source: "typed",
           actorRole: "owner",
           readOnlyMode: true,

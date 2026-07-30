@@ -14,8 +14,13 @@ export type BusinessData = {
   approvalNeeded: string[];
   opportunities: string[];
   cleanzCrm: CleanzCompanyRecord[];
+  cleanzCleanerLeads: CleanerLeadRecord[];
   cedarNeckDeals: CedarNeckDealRecord[];
   healthOs: HealthOperatingSystem;
+  personalProfile: PersonalProfile;
+  healthCheckIns: HealthCheckInRecord[];
+  weeklyRevenuePlan: WeeklyRevenuePlan;
+  learningMemory: LearningMemoryRecord[];
   updatedAt: string;
 };
 
@@ -27,6 +32,22 @@ export type CleanzCompanyRecord = {
   email: string;
   website: string;
   status: "to_call" | "called" | "follow_up" | "proposal" | "won" | "lost";
+  notes: string;
+  nextStep: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CleanerLeadRecord = {
+  id: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  zipCode: string;
+  radiusMiles: number;
+  source: "manual" | "opt_in" | "referral" | "public_directory" | "other";
+  status: "new" | "to_contact" | "contacted" | "screening" | "interview" | "active" | "not_fit" | "do_not_contact";
+  consentNotes: string;
   notes: string;
   nextStep: string;
   createdAt: string;
@@ -55,6 +76,54 @@ export type HealthOperatingSystem = {
   exercise: string[];
   dailyChecklist: string[];
   weeklyReview: string;
+};
+
+export type PersonalProfile = {
+  heightInches: number;
+  currentWeightLb: number;
+  targetWeightLb: number;
+  targetDate: string;
+  dailyProteinGoalG: number;
+  dailyStepGoal: number;
+  notes: string;
+};
+
+export type HealthCheckInRecord = {
+  id: string;
+  date: string;
+  weightLb: number;
+  calories: number;
+  proteinG: number;
+  steps: number;
+  workout: string;
+  sleepHours: number;
+  notes: string;
+  createdAt: string;
+};
+
+export type WeeklyRevenueSystem = {
+  id: "cleaning_partners" | "cleaner_leads" | "real_estate";
+  name: string;
+  weeklyRevenueTarget: number;
+  completedActions: number;
+  actionTarget: number;
+  revenueBooked: number;
+  nextAction: string;
+};
+
+export type WeeklyRevenuePlan = {
+  weekStart: string;
+  weeklyRevenueTarget: number;
+  systems: WeeklyRevenueSystem[];
+  reviewNotes: string;
+};
+
+export type LearningMemoryRecord = {
+  id: string;
+  question: string;
+  answer: string;
+  category: "health" | "business" | "voice" | "personal" | "systems";
+  createdAt: string;
 };
 
 export type GoalSnapshot = {
@@ -91,6 +160,51 @@ export const defaultHealthOs: HealthOperatingSystem = {
   weeklyReview: "Review energy, weight trend, workouts, meals, mood, and calendar pressure every Sunday.",
 };
 
+export const defaultPersonalProfile: PersonalProfile = {
+  heightInches: 69.5,
+  currentWeightLb: 190,
+  targetWeightLb: 169,
+  targetDate: "2026-09-12",
+  dailyProteinGoalG: 170,
+  dailyStepGoal: 10000,
+  notes: "Goal: cut from 190 lb into the 160s while preserving strength and energy.",
+};
+
+export const defaultWeeklyRevenuePlan: WeeklyRevenuePlan = {
+  weekStart: currentWeekStart(),
+  weeklyRevenueTarget: 5000,
+  systems: [
+    {
+      id: "cleaning_partners",
+      name: "Cleaning partner revenue",
+      weeklyRevenueTarget: 2500,
+      completedActions: 0,
+      actionTarget: 50,
+      revenueBooked: 0,
+      nextAction: "Call qualified cleaning businesses and track revenue-share opportunities.",
+    },
+    {
+      id: "cleaner_leads",
+      name: "Cleaner lead pipeline",
+      weeklyRevenueTarget: 1250,
+      completedActions: 0,
+      actionTarget: 75,
+      revenueBooked: 0,
+      nextAction: "Source consent-safe cleaner candidates, contact them, and move strong fits to screening.",
+    },
+    {
+      id: "real_estate",
+      name: "Cedar Neck real estate",
+      weeklyRevenueTarget: 1250,
+      completedActions: 0,
+      actionTarget: 10,
+      revenueBooked: 0,
+      nextAction: "Review property opportunities and push one serious deal to underwriting.",
+    },
+  ],
+  reviewNotes: "Review every Sunday: booked revenue, pipeline quality, missed actions, and next week's targets.",
+};
+
 export const defaultBusinessData: BusinessData = {
   revenue: 0,
   newBookings: 0,
@@ -104,8 +218,13 @@ export const defaultBusinessData: BusinessData = {
   approvalNeeded: [],
   opportunities: [],
   cleanzCrm: [],
+  cleanzCleanerLeads: [],
   cedarNeckDeals: [],
   healthOs: defaultHealthOs,
+  personalProfile: defaultPersonalProfile,
+  healthCheckIns: [],
+  weeklyRevenuePlan: defaultWeeklyRevenuePlan,
+  learningMemory: [],
   updatedAt: new Date(0).toISOString(),
 };
 
@@ -119,17 +238,17 @@ export function buildDashboardMetrics(data: BusinessData): DashboardMetric[] {
       id: "bookings",
       label: "New Bookings",
       value: `${data.newBookings}`,
-      detail: "Booking requests entered into Henry IV.",
+      detail: "Booking requests entered into Leo.",
       trend: data.newBookings > 0 ? "up" : "flat",
       intensity: clampIntensity(data.newBookings * 5),
     },
     {
       id: "cleaners",
       label: "Active Cleaners",
-      value: `${data.activeCleaners}`,
-      detail: "Cleaner capacity entered for dispatch planning.",
-      trend: data.activeCleaners > 0 ? "up" : "flat",
-      intensity: clampIntensity(data.activeCleaners * 8),
+      value: `${data.activeCleaners || data.cleanzCleanerLeads.filter((lead) => lead.status === "active").length}`,
+      detail: `${getCleanerLeadGoal(data).remaining} cleaner candidates left for this recruiting target.`,
+      trend: data.cleanzCleanerLeads.length > 0 || data.activeCleaners > 0 ? "up" : "flat",
+      intensity: clampIntensity((data.cleanzCleanerLeads.length || data.activeCleaners) * 8),
     },
     {
       id: "jobs",
@@ -203,10 +322,36 @@ export function getCleanzCrmGoal(data: BusinessData) {
   return buildGoalSnapshot(data.cleanzCrm.length, 10);
 }
 
+export function getCleanerLeadGoal(data: BusinessData) {
+  return buildGoalSnapshot(data.cleanzCleanerLeads.length, 25);
+}
+
 export function getCedarNeckDealGoal(data: BusinessData) {
   return buildGoalSnapshot(data.cedarNeckDeals.length, 2);
 }
 
+export function getWeeklyRevenueProgress(data: BusinessData) {
+  const booked = data.weeklyRevenuePlan.systems.reduce((total, system) => total + system.revenueBooked, 0);
+  const target = data.weeklyRevenuePlan.weeklyRevenueTarget;
+
+  return {
+    booked,
+    target,
+    remaining: Math.max(0, target - booked),
+    progressPercent: target > 0 ? Math.min(100, Math.round((booked / target) * 100)) : 0,
+  };
+}
+
 function clampIntensity(value: number) {
   return Math.max(12, Math.min(96, value));
+}
+
+function currentWeekStart() {
+  const date = new Date();
+  const day = date.getDay();
+  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+  const monday = new Date(date.setDate(diff));
+  monday.setHours(0, 0, 0, 0);
+
+  return monday.toISOString().slice(0, 10);
 }

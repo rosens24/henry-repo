@@ -60,7 +60,7 @@ export async function getGithubRepoStatus(): Promise<LiveReadResult> {
     return {
       connected: false,
       dataLabel: "mock data",
-      summary: "GitHub token is not connected. Repo reads are unavailable from Henry IV.",
+      summary: "GitHub token is not connected. Repo reads are unavailable from Leo.",
     };
   }
 
@@ -70,7 +70,7 @@ export async function getGithubRepoStatus(): Promise<LiveReadResult> {
     headers: {
       Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
       Accept: "application/vnd.github+json",
-      "User-Agent": "henry-iv-dashboard",
+      "User-Agent": "leo-dashboard",
     },
   });
 

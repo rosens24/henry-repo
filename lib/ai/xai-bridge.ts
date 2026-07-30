@@ -56,6 +56,7 @@ export async function checkXaiBridgeHealth() {
         input: "Health check. Reply ok.",
         max_output_tokens: 16,
       }),
+      signal: AbortSignal.timeout(20_000),
       cache: "no-store",
     });
 
@@ -114,6 +115,7 @@ export async function getXaiOperatorResponse({ command, agent }: XaiBridgeReques
       max_output_tokens: 260,
       temperature: 0.7,
     }),
+    signal: AbortSignal.timeout(45_000),
   });
 
   if (!response.ok) {

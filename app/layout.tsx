@@ -2,26 +2,26 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  applicationName: "Henry IV",
+  applicationName: "Leo",
   title: {
-    default: "Henry IV",
-    template: "%s | Henry IV",
+    default: "Leo",
+    template: "%s | Leo",
   },
-  description: "A mobile-ready command website for Cleanz, Cedar Neck Realty, and the founder's Health OS.",
+  description: "A mobile-ready workspace for cleaning partner revenue, real estate, health, and personal systems.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Henry IV",
+    title: "Leo",
   },
   icons: {
     icon: "/icon.svg",
     apple: "/apple-icon.svg",
   },
   openGraph: {
-    title: "Henry IV",
-    description: "Voice-first operating partner for sales, acquisitions, and personal systems.",
-    siteName: "Henry IV",
+    title: "Leo",
+    description: "Voice-first operating partner for cleaning revenue, real estate, health, and personal systems.",
+    siteName: "Leo",
     type: "website",
   },
 };

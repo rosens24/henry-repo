@@ -13,7 +13,7 @@ type VoiceControlProps = {
 export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceControlProps) {
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const [lastHeard, setLastHeard] = useState("Nothing heard yet.");
-  const [voiceState, setVoiceState] = useState("Free voice ready. Click mic, allow microphone, speak, and Henry IV will answer through the connected AI provider.");
+  const [voiceState, setVoiceState] = useState("Ready.");
   const [manualCommand, setManualCommand] = useState("");
   const [sttHealth, setSttHealth] = useState<"checking" | "ready" | "blocked" | "degraded">("checking");
   const [providerHealth, setProviderHealth] = useState<VoiceProviderHealth | null>(null);
@@ -119,7 +119,7 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
       }
 
       setLastHeard(transcript);
-      setVoiceState(providerHealth?.connected ? "Command heard. Henry IV is answering..." : "Command heard. Real AI provider is currently blocked; Henry IV will explain the provider error.");
+      setVoiceState(providerHealth?.connected ? "Command heard. Leo is answering..." : "Command heard. Real AI provider is currently blocked; Leo will explain the provider error.");
       onTranscript(transcript);
     };
     recognition.onerror = (event) => {
@@ -127,7 +127,7 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
       setSttHealth(event.error === "network" ? "degraded" : "blocked");
       setVoiceState(
         event.error === "network"
-          ? "Browser STT network failed. Use the typed voice fallback below; Henry IV can still answer back."
+          ? "Browser STT network failed. Use the typed voice fallback below; Leo can still answer back."
           : `Voice error: ${event.error}. Check mic permission and browser support.`,
       );
     };
@@ -138,7 +138,7 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
 
     try {
       window.speechSynthesis?.cancel();
-      setVoiceState("Listening now. Speak freely. Henry IV will wait until you finish.");
+      setVoiceState("Listening now. Speak freely. Leo will wait until you finish.");
       recognition.start();
     } catch {
       setVoiceState("Could not start microphone listener. Refresh the page and try once.");
@@ -147,7 +147,7 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
   }
 
   function testVoice() {
-    const message = "Henry IV voice output is online, kind sir.";
+    const message = "Leo voice output is online.";
     setVoiceState(message);
     unlockSpeech(message);
   }
@@ -191,14 +191,14 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
   }
 
   async function testJarvisApiReply() {
-    setVoiceState("Testing Henry IV API reply...");
+    setVoiceState("Testing Leo API reply...");
 
     try {
       const response = await fetch("/api/jarvis", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          command: "Henry IV summarize today",
+          command: "Leo summarize today",
           source: "typed",
           actorRole: "owner",
           readOnlyMode: true,
@@ -206,7 +206,7 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
       });
 
       if (!response.ok) {
-        setVoiceState("Henry IV API test failed. Check the AI Provider panel for the live provider error.");
+        setVoiceState("Leo API test failed. Check the AI Provider panel for the live provider error.");
         return;
       }
 
@@ -215,12 +215,12 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
       unlockSpeech(result.message.content);
       await refreshProviderHealth();
     } catch {
-      setVoiceState("Henry IV API test failed before a response came back.");
+      setVoiceState("Leo API test failed before a response came back.");
     }
   }
 
   function runFallbackCommand() {
-    const command = "Henry IV push to XENOMORPH";
+    const command = "Leo open workspace summary";
     setLastHeard(command);
     setVoiceState("Fallback command sent.");
     onTranscript(command);
@@ -232,7 +232,7 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
     if (!command) return;
 
     setLastHeard(command);
-    setVoiceState("Typed voice fallback sent. Henry IV is answering...");
+    setVoiceState("Typed voice fallback sent. Leo is answering...");
     setManualCommand("");
     onTranscript(command);
   }
@@ -259,17 +259,17 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
   }
 
   return (
-    <section className="glass-panel rounded-lg p-4">
+    <section className="glass-panel rounded-xl border-amber-300/20 bg-black/55 p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-yellow-100">Voice</h2>
-          <p className="mt-1 text-xs text-zinc-400">{voiceState}</p>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.22em] text-amber-100">Browser voice</h2>
+          <p className="mt-1 text-xs text-zinc-500">{voiceState}</p>
         </div>
         <button
           type="button"
           onClick={toggleListening}
           aria-label={isListening ? "Stop listening" : "Start listening"}
-          className="inline-flex size-12 items-center justify-center rounded-full border border-yellow-300/35 bg-yellow-300/15 text-yellow-100 shadow-[0_0_22px_rgba(250,204,21,0.28)] transition hover:bg-yellow-300/22"
+          className="inline-flex size-12 items-center justify-center rounded-full border border-amber-300/35 bg-amber-300/15 text-amber-100 shadow-[0_0_22px_rgba(250,204,21,0.28)] transition hover:bg-amber-300/22"
         >
           {isListening ? <MicOff className="size-5" /> : <Mic className="size-5" />}
         </button>
@@ -283,32 +283,24 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
           {providerHealth?.connected ? `${providerLabel(providerHealth.provider)} live` : "AI blocked"}
         </span>
       </div>
-      <div className="mt-3 rounded-lg border border-zinc-600/35 bg-black/45 p-3">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-300">Voice Route</p>
-            <p className="mt-1 text-xs leading-5 text-zinc-400">
-              Mic input uses browser speech recognition. Replies use {providerHealth?.provider === "xai" ? "Grok/xAI" : providerLabel(providerHealth?.provider)} through Henry IV, then browser speech output.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={refreshProviderHealth}
-            disabled={providerChecking}
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-zinc-500/35 bg-zinc-200/10 text-zinc-100 disabled:opacity-50"
-            aria-label="Refresh voice provider status"
-          >
-            <RefreshCw className="size-4" />
-          </button>
-        </div>
-        <p className={`mt-2 text-xs leading-5 ${providerHealth?.connected ? "text-emerald-100" : "text-amber-100"}`}>
-          {providerHealth?.detail || "Checking AI provider status..."}
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-zinc-600/35 bg-black/45 p-3">
+        <p className={`text-xs ${providerHealth?.connected ? "text-emerald-100" : "text-amber-100"}`}>
+          {providerHealth?.connected ? `${providerLabel(providerHealth.provider)} live` : "AI blocked"}
         </p>
+        <button
+          type="button"
+          onClick={refreshProviderHealth}
+          disabled={providerChecking}
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-zinc-500/35 bg-zinc-200/10 text-zinc-100 disabled:opacity-50"
+          aria-label="Refresh voice provider status"
+        >
+          <RefreshCw className="size-4" />
+        </button>
       </div>
-      <p className="mt-3 text-xs text-zinc-300">Heard: {lastHeard}</p>
+      <p className="mt-3 truncate text-xs text-zinc-400">Heard: {lastHeard}</p>
       <div className="mt-3 flex gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-yellow-300/20 bg-black/55 px-3 py-2">
-          <Keyboard className="size-4 shrink-0 text-yellow-200" />
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-amber-300/20 bg-black/55 px-3 py-2">
+          <Keyboard className="size-4 shrink-0 text-amber-200" />
           <input
             value={manualCommand}
             onChange={(event) => setManualCommand(event.target.value)}
@@ -322,7 +314,7 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
         <button
           type="button"
           onClick={submitManualVoiceCommand}
-          className="rounded-lg border border-yellow-300/25 bg-yellow-300/10 px-3 py-2 text-xs font-semibold text-yellow-50"
+          className="rounded-lg border border-amber-300/25 bg-amber-300/10 px-3 py-2 text-xs font-semibold text-amber-50"
         >
           Send
         </button>
@@ -339,9 +331,9 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
         <button
           type="button"
           onClick={runFallbackCommand}
-          className="rounded-lg border border-yellow-300/25 bg-yellow-300/10 px-3 py-2 text-xs font-semibold text-yellow-50"
+          className="rounded-lg border border-amber-300/25 bg-amber-300/10 px-3 py-2 text-xs font-semibold text-amber-50"
         >
-          Send XENOMORPH command
+          Workspace summary
         </button>
       </div>
       <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -362,7 +354,7 @@ export function VoiceControl({ status, onStatusChange, onTranscript }: VoiceCont
         <button
           type="button"
           onClick={testJarvisApiReply}
-          className="flex items-center justify-center gap-2 rounded-lg border border-yellow-300/25 bg-yellow-300/10 px-3 py-2 text-xs font-semibold text-yellow-50"
+          className="flex items-center justify-center gap-2 rounded-lg border border-amber-300/25 bg-amber-300/10 px-3 py-2 text-xs font-semibold text-amber-50"
         >
           <Radio className="size-3" />
           API reply

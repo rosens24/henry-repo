@@ -45,6 +45,7 @@ export async function checkOpenAiBridgeHealth() {
       headers: {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       },
+      signal: AbortSignal.timeout(12_000),
       cache: "no-store",
     });
 
@@ -69,6 +70,7 @@ export async function checkOpenAiBridgeHealth() {
         input: "Health check. Reply ok.",
         max_output_tokens: 16,
       }),
+      signal: AbortSignal.timeout(20_000),
       cache: "no-store",
     });
 
@@ -97,7 +99,7 @@ export async function checkOpenAiBridgeHealth() {
       authenticated: false,
       connected: false,
       statusCode: 0,
-      detail: "OpenAI health check could not reach the API.",
+      detail: "OpenAI health check timed out or could not reach the API.",
     };
   }
 }
@@ -136,8 +138,9 @@ export async function getOpenAiOperatorResponse({ command, agent }: OpenAiBridge
           ],
         },
       ],
-      max_output_tokens: 220,
+      max_output_tokens: Number(process.env.OPENAI_MAX_OUTPUT_TOKENS || 900),
     }),
+    signal: AbortSignal.timeout(45_000),
   });
 
   if (!response.ok) {

@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Henry IV",
-    short_name: "Henry IV",
-    description: "Voice-first command website for Cleanz, Cedar Neck Realty, and Health OS.",
+    name: "Leo",
+    short_name: "Leo",
+    description: "Voice-first workspace for cleaning partner revenue, real estate, and Health OS.",
     start_url: "/",
     scope: "/",
     display: "standalone",

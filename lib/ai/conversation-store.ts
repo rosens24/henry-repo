@@ -84,14 +84,14 @@ export async function getHenryFeedEntries(limit = 40): Promise<HenryFeedEntry[]>
 
 export function formatHenryFeedForCodex(entries: HenryFeedEntry[]) {
   if (!entries.length) {
-    return "No Henry IV conversation feed entries have been stored yet.";
+    return "No Leo conversation feed entries have been stored yet.";
   }
 
   return entries
     .slice()
     .reverse()
     .map((entry) => {
-      const label = entry.role === "assistant" ? "Henry IV" : entry.role === "user" ? "Owner" : "System";
+      const label = entry.role === "assistant" ? "Leo" : entry.role === "user" ? "Owner" : "System";
       return `[${entry.createdAt}] ${label} via ${entry.channel}: ${entry.content}`;
     })
     .join("\n");
@@ -162,7 +162,7 @@ async function ensureHenryFeedTable() {
 
 function getPool() {
   if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL is required for Postgres Henry IV conversation storage.");
+    throw new Error("DATABASE_URL is required for Postgres Leo conversation storage.");
   }
 
   pool ??= new Pool({

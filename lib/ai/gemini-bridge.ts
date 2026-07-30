@@ -45,6 +45,7 @@ export async function checkGeminiBridgeHealth() {
         contents: [{ role: "user", parts: [{ text: "Health check. Reply ok." }] }],
         generationConfig: { maxOutputTokens: 16 },
       }),
+      signal: AbortSignal.timeout(20_000),
       cache: "no-store",
     });
 
@@ -106,6 +107,7 @@ export async function getGeminiOperatorResponse({ command, agent }: GeminiBridge
         temperature: 0.7,
       },
     }),
+    signal: AbortSignal.timeout(45_000),
   });
 
   if (!response.ok) {

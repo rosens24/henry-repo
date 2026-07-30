@@ -26,7 +26,7 @@ export function StartupAnimation({ show }: StartupAnimationProps) {
         transition={{ duration: 0.55 }}
       >
         <div className="mx-auto mb-5 size-24 rounded-full border border-amber-200/50 bg-amber-300/15 shadow-[0_0_70px_rgba(245,158,11,0.35)]" />
-        <p className="text-sm font-semibold uppercase tracking-[0.35em] text-amber-100">Henry IV is online</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.35em] text-amber-100">Leo is online</p>
       </motion.div>
     </motion.div>
   );

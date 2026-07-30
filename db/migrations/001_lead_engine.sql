@@ -221,7 +221,13 @@ VALUES (
   'owner',
   false
 )
-ON CONFLICT (organization_id, email) DO NOTHING;
+ON CONFLICT (id) DO UPDATE
+SET
+  organization_id = EXCLUDED.organization_id,
+  name = EXCLUDED.name,
+  email = EXCLUDED.email,
+  role = EXCLUDED.role,
+  updated_at = now();
 
 INSERT INTO industries (name, category)
 VALUES

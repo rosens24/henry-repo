@@ -9,24 +9,32 @@ type OperatorBridgeRequest = {
 };
 
 export async function getOperatorResponse({ command, agent }: OperatorBridgeRequest) {
-  if (isXaiBridgeConfigured()) {
-    const xai = await getXaiOperatorResponse({ command, agent });
+  const preference = (process.env.AI_TEXT_PROVIDER || "auto").toLowerCase();
 
-    return xai;
-  }
-
-  if (isGeminiBridgeConfigured()) {
+  if ((preference === "auto" || preference === "gemini") && isGeminiBridgeConfigured()) {
     const gemini = await getGeminiOperatorResponse({ command, agent });
 
-    if (gemini.connected) return gemini;
+    if (gemini.connected || preference === "gemini") return gemini;
+  }
 
-    if (!isOpenAiBridgeConfigured()) return gemini;
+  if ((preference === "auto" || preference === "openai") && isOpenAiBridgeConfigured()) {
+    const openai = await getOpenAiOperatorResponse({ command, agent });
+
+    if (openai.connected || preference === "openai") {
+      return {
+        provider: "openai" as const,
+        ...openai,
+      };
+    }
+  }
+
+  if ((preference === "auto" || preference === "xai") && isXaiBridgeConfigured()) {
+    const xai = await getXaiOperatorResponse({ command, agent });
+
+    if (xai.connected || preference === "xai") return xai;
   }
 
   const openai = await getOpenAiOperatorResponse({ command, agent });
 
-  return {
-    provider: "openai" as const,
-    ...openai,
-  };
+  return { provider: "openai" as const, ...openai };
 }

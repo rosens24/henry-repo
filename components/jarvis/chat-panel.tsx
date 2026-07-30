@@ -22,7 +22,7 @@ export function ChatPanel({ messages, isLoading }: ChatPanelProps) {
         ))}
         {isLoading ? (
           <div className="data-rail inline-block w-fit rounded-md border border-yellow-300/20 bg-yellow-400/10 px-2.5 py-1.5 text-xs text-yellow-50">
-            Henry IV is thinking...
+            Leo is thinking...
           </div>
         ) : null}
       </div>

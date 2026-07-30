@@ -1,14 +1,60 @@
-# Henry IV Dashboard
+# LEO Dashboard
+
+## LEO Operating System
+
+The Goals screen is backed by PostgreSQL through `/api/operating-system`.
+
+Implemented foundation:
+
+- Database-backed goals, tasks, blockers, metrics, daily check-ins, notifications, and morning reviews.
+- Deterministic goal status calculation. The model does not decide whether a goal is green, yellow, or red.
+- Exact red/yellow blocker explanations stored in `goal_blockers`.
+- Daily check-in form for revenue, jobs, sales calls, partners, website delivery, weight, steps, sleep, notes, and blockers.
+- Stored deterministic morning operating review generated from actual database records.
+- Development seed data action from the Goals screen.
+
+This feature will not work in production until PostgreSQL is funded and `DATABASE_URL` is added.
+
+Local development:
+
+```bash
+npm install
+npm run dev
+```
+
+Required local environment for the database-backed operating system:
+
+```bash
+DATABASE_URL=postgresql://...
+DATABASE_SSL=false
+LEAD_ENGINE_DEV_AUTH=true
+LEAD_ENGINE_DEFAULT_ORG_ID=00000000-0000-0000-0000-000000000001
+```
+
+The API applies `db/migrations/001_lead_engine.sql` and `db/migrations/002_operating_system.sql` automatically on first request.
+
+Useful commands:
+
+```bash
+npm test
+npm run build
+curl http://localhost:3000/api/operating-system
+```
+
+See:
+
+- `docs/architecture/henry-operating-system-foundation.md`
+- `docs/PAID_SERVICES_REQUIRED.md`
 
 ## Voice and Codex Feed
 
-Henry IV has two voice paths:
+LEO has two voice paths:
 
 - Browser voice uses local speech recognition, sends the transcript to `/api/jarvis`, uses Grok when `XAI_API_KEY` is configured, and speaks the answer with browser TTS.
 - Gemini remains available as a backup provider when `GEMINI_API_KEY` is configured.
 - OpenAI Live Realtime voice uses `OPENAI_REALTIME_MODEL`, `OPENAI_REALTIME_VOICE=cedar`, and server-side `OPENAI_API_KEY`; it requires OpenAI API quota.
 
-Stored Henry IV turns are available for Codex at:
+Stored LEO turns are available for Codex at:
 
 ```bash
 curl http://localhost:3000/api/codex/feed
@@ -18,9 +64,9 @@ On Railway, set `DATABASE_URL` to persist the feed in Postgres. Without `DATABAS
 
 ## Testing
 
-Use the Voice + Settings screen to run the AI Provider status check and the live Henry IV agent test.
+Use the Voice + Settings screen to run the AI Provider status check and the live LEO agent test.
 
-The Voice panel now separates browser mic/STT, browser TTS, and live AI provider status. If Grok/xAI returns `403`, the xAI team needs credits/licenses before Henry IV can answer through Grok.
+The Voice panel separates browser mic/STT, browser TTS, and live AI provider status. OpenAI is the paid live provider when `OPENAI_API_KEY` is configured.
 
 The same checks are available through:
 

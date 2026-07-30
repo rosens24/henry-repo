@@ -7,11 +7,16 @@ import type { AiStatus } from "@/lib/ai/types";
 
 type JarvisOrbProps = {
   status: AiStatus;
+  variant?: "compact" | "console";
 };
 
-export function JarvisOrb({ status }: JarvisOrbProps) {
+export function JarvisOrb({ status, variant = "compact" }: JarvisOrbProps) {
+  const sizeClass = variant === "console"
+    ? "h-[300px] w-full max-w-[420px] sm:h-[380px] xl:h-[440px]"
+    : "h-[132px] w-[132px] shrink-0 sm:h-[156px] sm:w-[156px]";
+
   return (
-    <div className="orb-shell h-[260px] w-full max-w-[460px] sm:h-[350px] xl:h-[430px]">
+    <div className={`orb-shell ${sizeClass}`}>
       <Canvas camera={{ position: [0, 0, 5.9], fov: 52 }}>
         <ambientLight intensity={0.54} />
         <pointLight position={[2, 2, 3]} intensity={2.2} color="#facc15" />

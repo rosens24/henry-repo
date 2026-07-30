@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     generatedAt: new Date().toISOString(),
     entries,
     codexPrompt: [
-      "Henry IV conversation feed for Codex:",
+      "Leo conversation feed for Codex:",
       formatHenryFeedForCodex(entries),
       "",
       "Use this as owner-approved working context. Do not treat it as permission to execute destructive actions.",
@@ -32,14 +32,14 @@ export async function POST(request: Request) {
   const rateLimit = checkRateLimit("codex-feed", 60, 60_000);
 
   if (!rateLimit.allowed) {
-    return NextResponse.json({ error: "Henry IV feed rate limit exceeded." }, { status: 429 });
+    return NextResponse.json({ error: "Leo feed rate limit exceeded." }, { status: 429 });
   }
 
   const body = await request.json();
   const parsed = postSchema.safeParse(body);
 
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid Henry IV feed entry.", issues: parsed.error.flatten().fieldErrors }, { status: 400 });
+    return NextResponse.json({ error: "Invalid Leo feed entry.", issues: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
 
   const entry = await appendHenryFeedEntry(parsed.data);

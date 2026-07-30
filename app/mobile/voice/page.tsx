@@ -6,7 +6,7 @@ import { MobileShell } from "@/components/mobile/mobile-shell";
 import { RealtimeVoiceControl } from "@/components/voice/realtime-voice-control";
 
 export default function MobileVoicePage() {
-  const [status, setStatus] = useState("Ready for: Henry IV push to XENOMORPH");
+  const [status, setStatus] = useState("Ready for Leo voice commands.");
   const [response, setResponse] = useState("Tap the mic and speak. Real-world actions stay approval-gated.");
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
@@ -36,7 +36,7 @@ export default function MobileVoicePage() {
     });
 
     if (!apiResponse.ok) {
-      setResponse("Henry IV API rejected the command. Check AI Provider status. No action executed.");
+      setResponse("Leo API rejected the command. Check AI Provider status. No action executed.");
       return;
     }
 
@@ -90,7 +90,7 @@ export default function MobileVoicePage() {
         >
           <Mic className="size-10" />
         </button>
-        <p className="mt-5 text-sm text-zinc-300">{isListening ? "Listening for Henry IV..." : status}</p>
+        <p className="mt-5 text-sm text-zinc-300">{isListening ? "Listening for Leo..." : status}</p>
         <p className="mt-2 text-xs text-zinc-500">{speechSupported ? "Browser speech recognition ready." : "Browser speech recognition may be blocked; fallback command is available."}</p>
         <div className="mt-4 flex gap-2">
           <input
@@ -102,7 +102,7 @@ export default function MobileVoicePage() {
                 setTypedCommand("");
               }
             }}
-            placeholder="Type Henry IV command..."
+            placeholder="Type Leo command..."
             className="min-w-0 flex-1 rounded-lg border border-yellow-300/20 bg-black/60 px-3 py-2 text-sm text-white outline-none placeholder:text-zinc-500"
           />
           <button
@@ -117,10 +117,10 @@ export default function MobileVoicePage() {
           </button>
         </div>
         <div className="mt-4 rounded-lg border border-yellow-300/20 bg-yellow-300/10 p-4 text-left">
-          <p className="flex items-center gap-2 text-sm font-semibold text-amber-100"><Volume2 className="size-4" />Henry IV Response</p>
+          <p className="flex items-center gap-2 text-sm font-semibold text-amber-100"><Volume2 className="size-4" />Leo Response</p>
           <p className="mt-2 text-sm text-zinc-300">{response}</p>
         </div>
-        <p className="mt-3 text-xs text-zinc-500">Mobile voice uses the real Henry IV API. No real code, messages, payments, or booking changes execute without approval.</p>
+        <p className="mt-3 text-xs text-zinc-500">Mobile voice uses the real Leo API. No real code, messages, payments, or booking changes execute without approval.</p>
       </section>
     </MobileShell>
   );

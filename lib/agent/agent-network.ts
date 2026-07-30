@@ -3,7 +3,7 @@ import type { CleanzAgentStatus } from "@/lib/agent/types";
 export function getCleanzAgentNetwork(aiCoreReady = false): CleanzAgentStatus[] {
   const aiHealth = aiCoreReady ? "online" : "blocked";
   const memoryStatus = aiCoreReady ? "connected" : "mock memory";
-  const executionHistory = aiCoreReady ? ["Connected to Henry IV real AI core"] : ["Waiting for a valid OpenAI connection"];
+  const executionHistory = aiCoreReady ? ["Connected to Leo real AI core"] : ["Waiting for a valid OpenAI connection"];
 
   return [
     {
