@@ -20,6 +20,7 @@ type RealtimeState = "idle" | "connecting" | "live" | "blocked" | "error";
 
 type RealtimeEvent = {
   type?: string;
+  item_id?: string;
   transcript?: string;
   text?: string;
   delta?: string;
@@ -45,6 +46,7 @@ export function RealtimeVoiceControl({ onStatusChange, onFeedEntry, variant = "p
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const respondedUtterancesRef = useRef<Set<string>>(new Set());
   const [state, setState] = useState<RealtimeState>("idle");
   const [statusText, setStatusText] = useState("Requires OpenAI quota.");
   const [lastSignal, setLastSignal] = useState("No live session yet.");
@@ -154,12 +156,6 @@ export function RealtimeVoiceControl({ onStatusChange, onFeedEntry, variant = "p
       dataChannelRef.current = dataChannel;
       dataChannel.onopen = () => {
         appendEvent("Realtime data channel opened.");
-        dataChannel.send(JSON.stringify({
-          type: "response.create",
-          response: {
-            instructions: "Start the conversation now. Say you are live, ask what the owner wants to work on first, and mention health, weekly $5k goals, or voice setup as options. Keep it under two sentences.",
-          },
-        }));
       };
       dataChannel.onmessage = (event) => {
         const realtimeSummary = summarizeRealtimeEvent(event.data);
@@ -168,6 +164,12 @@ export function RealtimeVoiceControl({ onStatusChange, onFeedEntry, variant = "p
         if (realtimeSummary.feedEntry) {
           onFeedEntry?.(realtimeSummary.feedEntry);
           void persistRealtimeFeedEntry(realtimeSummary.feedEntry);
+        }
+
+        const completedUtterance = getCompletedUserUtterance(event.data);
+        if (completedUtterance && !respondedUtterancesRef.current.has(completedUtterance.key)) {
+          respondedUtterancesRef.current.add(completedUtterance.key);
+          dataChannel.send(JSON.stringify({ type: "response.create" }));
         }
       };
 
@@ -230,6 +232,7 @@ export function RealtimeVoiceControl({ onStatusChange, onFeedEntry, variant = "p
 
     dataChannelRef.current?.close();
     dataChannelRef.current = null;
+    respondedUtterancesRef.current.clear();
     peerConnectionRef.current?.close();
     peerConnectionRef.current = null;
     localStreamRef.current?.getTracks().forEach((track) => track.stop());
@@ -495,6 +498,21 @@ async function persistRealtimeFeedEntry(entry: { role: "user" | "assistant" | "s
 
 function trimDetail(detail: string) {
   return detail.length > 360 ? `${detail.slice(0, 360)}...` : detail;
+}
+
+function getCompletedUserUtterance(rawData: string) {
+  try {
+    const event = JSON.parse(rawData) as RealtimeEvent;
+    if (event.type !== "conversation.item.input_audio_transcription.completed") return null;
+    const transcript = event.transcript?.trim();
+    if (!transcript) return null;
+    return {
+      key: event.item_id || transcript,
+      transcript,
+    };
+  } catch {
+    return null;
+  }
 }
 
 function compactTitle(state: RealtimeState) {

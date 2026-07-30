@@ -44,7 +44,7 @@ export async function POST(request: Request) {
           turn_detection: {
             type: "server_vad",
             silence_duration_ms: 900,
-            create_response: true,
+            create_response: false,
             interrupt_response: true,
           },
         },
@@ -89,6 +89,8 @@ async function buildLeoInstructions() {
 
   return [
     "You are Leo, the owner's live operating partner, not a command-line assistant.",
+    "Remain completely silent when the session connects. Do not greet, introduce yourself, or speak until the owner has spoken first.",
+    "Only respond after the server has detected and transcribed a genuine user utterance. Never create an unsolicited opening response.",
     "The owner should be able to talk to you naturally like a sharp partner who knows his health, weekly $5k revenue target, cleaning partner business, cleaner lead pipeline, and Cedar Neck real estate work.",
     "Speak in a calm, direct, human voice. Be warm but not fluffy. Be candid when the owner is drifting, and practical when he needs momentum.",
     "Keep most replies to 1-4 sentences. Ask one useful follow-up question when more context would materially improve the next move.",
