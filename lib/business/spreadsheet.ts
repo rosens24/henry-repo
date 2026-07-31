@@ -1,9 +1,11 @@
 import ExcelJS from "exceljs";
-import { defaultBusinessData, type BusinessData, type WeeklyRevenueSystem } from "@/lib/business/business-data";
+import { defaultBusinessData, type BusinessData, type WeeklyRevenueSystem } from "./business-data";
 
 type Row = Record<string, unknown>;
 
 export type ImportSummary = {
+  summary: number;
+  profile: number;
   cleanzCrm: number;
   cleanzCleanerLeads: number;
   cedarNeckDeals: number;
@@ -65,6 +67,8 @@ function importWorkbookRows(workbook: ExcelJS.Workbook, existing: BusinessData) 
     },
   };
   const summary: ImportSummary = {
+    summary: 0,
+    profile: 0,
     cleanzCrm: 0,
     cleanzCleanerLeads: 0,
     cedarNeckDeals: 0,
@@ -84,6 +88,7 @@ function importWorkbookRows(workbook: ExcelJS.Workbook, existing: BusinessData) 
       dailyStepGoal: numberCell(row, "dailyStepGoal", next.personalProfile.dailyStepGoal),
       notes: textCell(row, "notes") || next.personalProfile.notes,
     };
+    summary.profile += 1;
   }
 
   for (const row of readRows(workbook, "Summary")) {
@@ -94,6 +99,7 @@ function importWorkbookRows(workbook: ExcelJS.Workbook, existing: BusinessData) 
     next.upcomingJobs = numberCell(row, "upcomingJobs", next.upcomingJobs);
     next.newLeads = numberCell(row, "newLeads", next.newLeads);
     next.openCustomerIssues = numberCell(row, "openCustomerIssues", next.openCustomerIssues);
+    summary.summary += 1;
   }
 
   for (const row of readRows(workbook, "Cleaning Partners")) {

@@ -888,7 +888,7 @@ function DataInputView({ businessData, onBusinessDataChange }: { businessData: B
         <div className="grid gap-2 text-sm text-zinc-300">
           <p>This dashboard now uses owner-entered local business data saved on this machine.</p>
           <p>Last updated: <span className="text-yellow-100">{businessData.updatedAt === defaultBusinessData.updatedAt ? "Not saved yet" : businessData.updatedAt}</span></p>
-          <p>Import Excel workbooks or public Google Sheets with tabs named Summary, Profile, Weekly Goals, Cleaning Partners, Cleaner Leads, Real Estate, Health Checkins, or Memory.</p>
+          <p>Import Excel workbooks or public Google Sheets with tabs named Summary, Profile, Weekly Goals, Cleaning Partners, Cleaner Leads, Real Estate, Health Checkins, or Memory. List tabs append rows; Summary and Profile update their matching fields.</p>
           <p>Connect Stripe, Supabase, Twilio, and Gmail later to automate these fields.</p>
         </div>
         <LearningMemoryPanel draft={draft} onDraftChange={setDraft} />
@@ -899,6 +899,8 @@ function DataInputView({ businessData, onBusinessDataChange }: { businessData: B
 
 function importSectionLabel(section: string) {
   const labels: Record<string, string> = {
+    summary: "Summary",
+    profile: "Profile",
     cleanzCrm: "Cleaning partners",
     cleanzCleanerLeads: "Cleaner leads",
     cedarNeckDeals: "Real estate",
