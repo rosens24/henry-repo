@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { appendHenryFeedEntry, formatHenryFeedForCodex, getHenryFeedEntries } from "@/lib/ai/conversation-store";
+import { appendLeoFeedEntry, formatLeoFeedForCodex, getLeoFeedEntries } from "@/lib/ai/leo-conversation-store";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 
 const postSchema = z.object({
@@ -14,14 +14,14 @@ const postSchema = z.object({
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const limit = Number(url.searchParams.get("limit") || 40);
-  const entries = await getHenryFeedEntries(limit);
+  const entries = await getLeoFeedEntries(limit);
 
   return NextResponse.json({
     generatedAt: new Date().toISOString(),
     entries,
     codexPrompt: [
       "Leo conversation feed for Codex:",
-      formatHenryFeedForCodex(entries),
+      formatLeoFeedForCodex(entries),
       "",
       "Use this as owner-approved working context. Do not treat it as permission to execute destructive actions.",
     ].join("\n"),
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid Leo feed entry.", issues: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
 
-  const entry = await appendHenryFeedEntry(parsed.data);
+  const entry = await appendLeoFeedEntry(parsed.data);
 
   return NextResponse.json({ entry });
 }

@@ -3,7 +3,7 @@ import { hasPermission, permissionMessage } from "@/lib/security/permissions";
 import { getGithubRepoStatus, getStripeTodayRevenue, getSupabaseStatus, type LiveReadResult } from "@/lib/integrations/real-data";
 import { formatRevenue, getCedarNeckDealGoal, getCleanzCrmGoal } from "@/lib/business/business-data";
 import { getBusinessData } from "@/lib/business/data-store";
-import { henryIvProfile } from "@/lib/profile/henry-profile";
+import { leoProfile } from "@/lib/profile/leo-profile";
 import type {
   ActionContext,
   ActionLevel,
@@ -148,7 +148,7 @@ export const mockActions: SafeAction[] = [
     permissionRequired: ["admin"],
     confirmationRequired: false,
     async run(context) {
-      const cedarNeck = henryIvProfile.businesses.find((business) => business.name === "Cedar Neck Realty");
+      const cedarNeck = leoProfile.businesses.find((business) => business.name === "Cedar Neck Realty");
       const businessData = await getBusinessData();
       const dealGoal = getCedarNeckDealGoal(businessData);
 

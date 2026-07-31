@@ -1,6 +1,6 @@
 import { executeAgentMission } from "@/lib/agent/executor";
 import { planMission } from "@/lib/agent/planner";
-import { appendHenryFeedTurn } from "@/lib/ai/conversation-store";
+import { appendLeoFeedTurn } from "@/lib/ai/leo-conversation-store";
 import { getOperatorResponse } from "@/lib/ai/operator-bridge";
 import type { ActionResult } from "@/lib/actions/action-types";
 import type { JarvisApiRequest, JarvisApiResponse } from "@/lib/ai/types";
@@ -24,7 +24,7 @@ export async function runJarvisCommand(request: JarvisApiRequest): Promise<Jarvi
     source: "system" as const,
   };
 
-  await appendHenryFeedTurn({
+  await appendLeoFeedTurn({
     user: request.command,
     assistant: responseContent,
     source: request.source,

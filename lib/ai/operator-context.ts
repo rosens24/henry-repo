@@ -2,7 +2,7 @@ import { autonomyPolicySummary } from "@/lib/agent/autonomy-policy";
 import { getBotConnectorStatuses } from "@/lib/bots/connectors";
 import { buildDailyBriefings, buildDashboardMetrics } from "@/lib/business/business-data";
 import { getBusinessData } from "@/lib/business/data-store";
-import { formatHenryIvProfileForPrompt } from "@/lib/profile/henry-profile";
+import { formatLeoProfileForPrompt } from "@/lib/profile/leo-profile";
 import type { AgentRunResult } from "@/lib/agent/types";
 
 export async function buildOperatorInstructions() {
@@ -16,7 +16,7 @@ export async function buildOperatorInstructions() {
     "Prioritize qualified cleaning lead volume, partner follow-up, revenue-share tracking, real estate next actions, and basic health consistency.",
     "Use the owner's preferred address sparingly: kind sir.",
     "Use only the provided Leo profile and system snapshot.",
-    formatHenryIvProfileForPrompt(),
+    formatLeoProfileForPrompt(),
     "When action results say real data, you may call that source live. When action results say mock data, clearly say that source is not live yet.",
     "Never claim Stripe, Twilio, Gmail, Supabase, GitHub, Vercel, Cloudflare, bookings, payments, messages, or customer data are connected unless connector status or action dataLabel says so.",
     "Never authorize money movement, customer messages, cleaner messages, emails, pricing changes, booking changes, deletes, password/API-key handling, or GitHub pushes without explicit approval.",

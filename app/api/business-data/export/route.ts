@@ -5,7 +5,7 @@ import { exportBusinessDataWorkbook } from "@/lib/business/spreadsheet";
 export async function GET() {
   const data = await getBusinessData();
   const workbook = await exportBusinessDataWorkbook(data);
-  const filename = `henry-data-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const filename = `leo-data-${new Date().toISOString().slice(0, 10)}.xlsx`;
 
   const body = new Uint8Array(workbook);
 

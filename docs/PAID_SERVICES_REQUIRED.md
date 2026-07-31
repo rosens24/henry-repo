@@ -1,11 +1,11 @@
-# Paid Services Required
+﻿# Paid Services Required
 
 This document is explicit by design. Features listed as required will not work in production until the service is funded and the environment variables are added.
 
 ## PostgreSQL Hosting
 
 - Service: Railway Postgres, Supabase Postgres, Neon, Render Postgres, or another managed PostgreSQL host.
-- Feature: HENRY IV operating goals, tasks, blockers, check-ins, notifications, morning reviews, audit logs, and lead engine records.
+- Feature: LEO operating goals, tasks, blockers, check-ins, notifications, morning reviews, audit logs, and lead engine records.
 - Required or optional: Required for production persistence.
 - Free development option: Local PostgreSQL or a free-tier hosted Postgres database.
 - Production requirement: A backed-up managed PostgreSQL database.
@@ -31,7 +31,7 @@ This document is explicit by design. Features listed as required will not work i
 - Service: Redis with BullMQ, Trigger.dev, Inngest, or a reliable hosted queue/cron.
 - Feature: Production reminders, escalation reminders, scheduled morning reviews, notification retries.
 - Required or optional: Required before production-grade reminders.
-- Free development option: Local scheduler and manual “Generate” action in the dashboard.
+- Free development option: Local scheduler and manual â€œGenerateâ€ action in the dashboard.
 - Production requirement: Durable queue or hosted scheduled jobs.
 - Estimated pricing structure: Free tier to roughly $10-$50/month at low usage, then job/compute based.
 - Required environment variables: `REDIS_URL` for BullMQ, or provider-specific keys when Trigger.dev/Inngest is chosen.
@@ -78,7 +78,7 @@ This document is explicit by design. Features listed as required will not work i
 
 - Service: Stripe.
 - Feature: Cleanz customer payments, refunds, disputes, deposits, and partner payouts later.
-- Required or optional: Optional for the current HENRY IV foundation; required before real Cleanz payments.
+- Required or optional: Optional for the current LEO foundation; required before real Cleanz payments.
 - Free development option: Stripe test mode.
 - Production requirement: Stripe account, webhook secret, Connect onboarding decision.
 - Estimated pricing structure: Processing fees per transaction; Connect may add payout/account fees depending on model.

@@ -1,8 +1,8 @@
-# UGC Brand Engine
+﻿# UGC Brand Engine
 
 ## Purpose
 
-Henry IV should become the operating layer for UGC brand acquisition. The goal is to help Shalom and Nate find brands that can pay hundreds or thousands per month, prepare stronger pitches, track follow-ups, manage deal stages, and keep the human in control of every outreach decision.
+LEO should become the operating layer for UGC brand acquisition. The goal is to help Shalom and Nate find brands that can pay hundreds or thousands per month, prepare stronger pitches, track follow-ups, manage deal stages, and keep the human in control of every outreach decision.
 
 This is not a spam bot. It is an organized brand-deal CRM and pitch assistant.
 
@@ -10,7 +10,7 @@ This is not a spam bot. It is an organized brand-deal CRM and pitch assistant.
 
 Brand discovery -> research -> pitch -> reply -> negotiate -> contract -> deliverables -> approval -> invoice -> renewal.
 
-## Henry IV Responsibilities
+## LEO Responsibilities
 
 - daily brand pitch queue
 - follow-up reminders
@@ -194,7 +194,7 @@ Performance:
 
 ## AI Guardrails
 
-Henry IV may:
+LEO may:
 
 - summarize brand research
 - draft pitches
@@ -202,7 +202,7 @@ Henry IV may:
 - identify follow-up actions
 - score opportunities
 
-Henry IV must not:
+LEO must not:
 
 - send messages without approval
 - impersonate a person

@@ -1,4 +1,4 @@
-# Lead Engine Security Review
+﻿# Lead Engine Security Review
 
 ## Scope
 
@@ -6,7 +6,7 @@ This branch adds the Lead Engine foundation for state/industry/city lead managem
 
 ## Security Implications
 
-- The current Henry IV app has placeholder role helpers but no complete user authentication/session system. Lead Engine APIs must therefore use a centralized server-side guard now and be ready to attach to real auth before production.
+- The current LEO app has placeholder role helpers but no complete user authentication/session system. Lead Engine APIs must therefore use a centralized server-side guard now and be ready to attach to real auth before production.
 - Every privileged route must enforce role checks on the server. UI hiding is not enough.
 - Every Lead Engine query must include `organization_id`; multi-tenant isolation cannot rely on client filters.
 - CSV import is a high-risk input path. It must validate headers, row count, file size, URL/email/phone shape, and block spreadsheet formula injection values beginning with `=`, `+`, `-`, or `@`.

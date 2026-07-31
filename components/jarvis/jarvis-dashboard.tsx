@@ -34,7 +34,7 @@ const separateWorkspaceItems: Array<{ id: DashboardViewId; label: string; icon: 
   { id: "lead-engine", label: "Lead Gen", icon: <PhoneCall className="size-4" /> },
   { id: "builder-os", label: "Builder", icon: <LayoutDashboard className="size-4" /> },
 ];
-const henryWaveformBars = Array.from({ length: 44 }, (_, index) => ({
+const leoWaveformBars = Array.from({ length: 44 }, (_, index) => ({
   height: `${(12 + Math.abs(Math.sin(index * 0.54)) * 52).toFixed(2)}px`,
   animationDelay: `${index * 38}ms`,
 }));
@@ -277,7 +277,7 @@ export function JarvisDashboard() {
           </header>
 
           {activeView === "dashboard" ? (
-            <HenryCommandView
+            <LeoCommandView
               businessData={businessData}
               status={status}
               history={history}
@@ -447,7 +447,7 @@ type DashboardViewProps = {
   onStatusChange?: (status: AiStatus) => void;
 };
 
-function HenryCommandView({ status, history, isLoading, commandInputRef, onSubmitCommand, liveConversation = [], onVoiceFeedEntry, onStatusChange }: DashboardViewProps) {
+function LeoCommandView({ status, history, isLoading, commandInputRef, onSubmitCommand, liveConversation = [], onVoiceFeedEntry, onStatusChange }: DashboardViewProps) {
   const waveformActive = status === "listening" || status === "thinking" || status === "speaking";
   const stateCopy = status === "listening" ? "Listening to you" : status === "thinking" ? "Connecting the dots" : status === "speaking" ? "LEO is responding" : "Ready when you are";
 
@@ -483,7 +483,7 @@ function HenryCommandView({ status, history, isLoading, commandInputRef, onSubmi
             ))}
           </div>
           <div className={`henry-waveform ${waveformActive ? "is-active" : "is-idle"}`} aria-hidden="true">
-            {henryWaveformBars.map((bar, index) => (
+            {leoWaveformBars.map((bar, index) => (
               <span key={index} style={{ height: waveformActive ? bar.height : "4px", animationDelay: bar.animationDelay }} />
             ))}
           </div>

@@ -1,4 +1,4 @@
-# Henry IV Push And Deploy Runbook
+﻿# LEO Push And Deploy Runbook
 
 Repository:
 
@@ -34,4 +34,4 @@ Voice deployment check:
 curl https://henryiv.up.railway.app/api/system/status
 ```
 
-The voice UI can pass browser mic and speaker tests while the AI provider is still blocked. Henry IV is fully live only when `aiConnected` is `true`.
+The voice UI can pass browser mic and speaker tests while the AI provider is still blocked. LEO is fully live only when `aiConnected` is `true`.

@@ -3,14 +3,14 @@ import path from "node:path";
 import { Pool } from "pg";
 import type { CommandSource, MessageRole } from "@/lib/ai/types";
 
-export type HenryFeedChannel = "chat" | "realtime_voice" | "browser_voice" | "system";
+export type LeoFeedChannel = "chat" | "realtime_voice" | "browser_voice" | "system";
 
-export type HenryFeedEntry = {
+export type LeoFeedEntry = {
   id: string;
   role: MessageRole | "system";
   content: string;
   source: CommandSource;
-  channel: HenryFeedChannel;
+  channel: LeoFeedChannel;
   createdAt: string;
   metadata?: Record<string, unknown>;
 };
@@ -22,8 +22,8 @@ const maxStoredEntries = 300;
 let pool: Pool | undefined;
 let tableReady: Promise<void> | undefined;
 
-export async function appendHenryFeedEntry(input: Omit<HenryFeedEntry, "id" | "createdAt"> & Partial<Pick<HenryFeedEntry, "id" | "createdAt">>) {
-  const entry: HenryFeedEntry = {
+export async function appendLeoFeedEntry(input: Omit<LeoFeedEntry, "id" | "createdAt"> & Partial<Pick<LeoFeedEntry, "id" | "createdAt">>) {
+  const entry: LeoFeedEntry = {
     id: input.id || crypto.randomUUID(),
     role: input.role,
     content: input.content.trim(),
@@ -36,11 +36,11 @@ export async function appendHenryFeedEntry(input: Omit<HenryFeedEntry, "id" | "c
   if (!entry.content) return entry;
 
   if (process.env.DATABASE_URL) {
-    await appendHenryFeedEntryToPostgres(entry);
+    await appendLeoFeedEntryToPostgres(entry);
     return entry;
   }
 
-  const current = await getHenryFeedEntries(maxStoredEntries);
+  const current = await getLeoFeedEntries(maxStoredEntries);
   const next = [entry, ...current].slice(0, maxStoredEntries);
   await mkdir(dataDir, { recursive: true });
   await writeFile(feedFile, `${JSON.stringify(next, null, 2)}\n`, "utf8");
@@ -48,7 +48,7 @@ export async function appendHenryFeedEntry(input: Omit<HenryFeedEntry, "id" | "c
   return entry;
 }
 
-export async function appendHenryFeedTurn({
+export async function appendLeoFeedTurn({
   user,
   assistant,
   source,
@@ -58,23 +58,23 @@ export async function appendHenryFeedTurn({
   user: string;
   assistant: string;
   source: CommandSource;
-  channel: HenryFeedChannel;
+  channel: LeoFeedChannel;
   metadata?: Record<string, unknown>;
 }) {
-  await appendHenryFeedEntry({ role: "user", content: user, source, channel, metadata });
-  await appendHenryFeedEntry({ role: "assistant", content: assistant, source: "system", channel, metadata });
+  await appendLeoFeedEntry({ role: "user", content: user, source, channel, metadata });
+  await appendLeoFeedEntry({ role: "assistant", content: assistant, source: "system", channel, metadata });
 }
 
-export async function getHenryFeedEntries(limit = 40): Promise<HenryFeedEntry[]> {
+export async function getLeoFeedEntries(limit = 40): Promise<LeoFeedEntry[]> {
   const safeLimit = Math.max(1, Math.min(limit, maxStoredEntries));
 
   if (process.env.DATABASE_URL) {
-    return getHenryFeedEntriesFromPostgres(safeLimit);
+    return getLeoFeedEntriesFromPostgres(safeLimit);
   }
 
   try {
     const raw = await readFile(feedFile, "utf8");
-    const parsed = JSON.parse(raw) as HenryFeedEntry[];
+    const parsed = JSON.parse(raw) as LeoFeedEntry[];
 
     return normalizeEntries(parsed).slice(0, safeLimit);
   } catch {
@@ -82,7 +82,7 @@ export async function getHenryFeedEntries(limit = 40): Promise<HenryFeedEntry[]>
   }
 }
 
-export function formatHenryFeedForCodex(entries: HenryFeedEntry[]) {
+export function formatLeoFeedForCodex(entries: LeoFeedEntry[]) {
   if (!entries.length) {
     return "No Leo conversation feed entries have been stored yet.";
   }
@@ -97,8 +97,8 @@ export function formatHenryFeedForCodex(entries: HenryFeedEntry[]) {
     .join("\n");
 }
 
-async function appendHenryFeedEntryToPostgres(entry: HenryFeedEntry) {
-  await ensureHenryFeedTable();
+async function appendLeoFeedEntryToPostgres(entry: LeoFeedEntry) {
+  await ensureLeoFeedTable();
 
   await getPool().query(
     `
@@ -110,15 +110,15 @@ async function appendHenryFeedEntryToPostgres(entry: HenryFeedEntry) {
   );
 }
 
-async function getHenryFeedEntriesFromPostgres(limit: number) {
-  await ensureHenryFeedTable();
+async function getLeoFeedEntriesFromPostgres(limit: number) {
+  await ensureLeoFeedTable();
 
   const result = await getPool().query<{
     id: string;
-    role: HenryFeedEntry["role"];
+    role: LeoFeedEntry["role"];
     content: string;
     source: CommandSource;
-    channel: HenryFeedChannel;
+    channel: LeoFeedChannel;
     metadata: Record<string, unknown>;
     created_at: Date;
   }>(
@@ -142,7 +142,7 @@ async function getHenryFeedEntriesFromPostgres(limit: number) {
   }));
 }
 
-async function ensureHenryFeedTable() {
+async function ensureLeoFeedTable() {
   tableReady ??= getPool()
     .query(`
       create table if not exists henry_conversation_feed (
@@ -173,7 +173,7 @@ function getPool() {
   return pool;
 }
 
-function normalizeEntries(entries: HenryFeedEntry[]) {
+function normalizeEntries(entries: LeoFeedEntry[]) {
   if (!Array.isArray(entries)) return [];
 
   return entries

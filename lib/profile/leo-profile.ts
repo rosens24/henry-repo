@@ -1,4 +1,4 @@
-export const henryIvProfile = {
+export const leoProfile = {
   assistantName: "Leo",
   operatorRole: "Executive operator for cleaning partner revenue, Cedar Neck Realty, health, and personal systems",
   productVision: "A voice-first, elegant operating partner that keeps the owner focused on cleaning partner lead revenue, real estate, and personal systems.",
@@ -52,6 +52,6 @@ export const henryIvProfile = {
   ],
 };
 
-export function formatHenryIvProfileForPrompt() {
-  return JSON.stringify(henryIvProfile);
+export function formatLeoProfileForPrompt() {
+  return JSON.stringify(leoProfile);
 }

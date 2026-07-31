@@ -1,8 +1,8 @@
-# HENRY IV Operating System Foundation
+﻿# LEO Operating System Foundation
 
 ## Current Implementation
 
-The first production-oriented HENRY IV foundation is implemented in the existing Next.js application using the repo's established PostgreSQL pattern:
+The first production-oriented LEO foundation is implemented in the existing Next.js application using the repo's established PostgreSQL pattern:
 
 - SQL migrations in `db/migrations`.
 - Lazy `pg` pool initialization in `lib/operating-system/db.ts`.
@@ -120,4 +120,4 @@ External email, SMS, durable reminders, file uploads, and AI reasoning are inten
 - Reminders are persisted as task metadata but no durable production queue executes them yet.
 - AI recommendations table exists, but structured AI recommendation generation is not enabled in this phase.
 - Health photo storage is not enabled until private S3-compatible storage and signed URLs are added.
-- Cleanz and Garten-Berg repos were audited and branched, but this phase implemented the shared foundation in Henry first.
+- Cleanz and Garten-Berg repos were audited and branched, but this phase implemented the shared foundation in LEO first.

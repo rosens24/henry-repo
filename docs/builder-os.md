@@ -1,8 +1,8 @@
-# Henry IV Builder OS
+﻿# LEO Builder OS
 
 ## Product Direction
 
-Henry IV is the operational command layer for the Garten-Berg Builder OS. It should coordinate lead finding, UGC brand deals, AI site generation, visual editing, deployment, follow-ups, notes, risk review, and performance improvement.
+LEO is the operational command layer for the Garten-Berg Builder OS. It should coordinate lead finding, UGC brand deals, AI site generation, visual editing, deployment, follow-ups, notes, risk review, and performance improvement.
 
 The target system combines the useful parts of:
 
@@ -16,7 +16,7 @@ The target system combines the useful parts of:
 
 It should be better because it is focused on Shalom and Nate's actual revenue workflow, not generic website generation.
 
-## Henry IV Responsibilities
+## LEO Responsibilities
 
 - prioritize the day
 - surface highest-value leads and brand deals

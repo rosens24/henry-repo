@@ -4,7 +4,7 @@ import { getBotConnectorStatuses } from "@/lib/bots/connectors";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { buildDailyBriefings, buildDashboardMetrics } from "@/lib/business/business-data";
 import { getBusinessData } from "@/lib/business/data-store";
-import { formatHenryIvProfileForPrompt } from "@/lib/profile/henry-profile";
+import { formatLeoProfileForPrompt } from "@/lib/profile/leo-profile";
 
 export async function POST(request: Request) {
   const rateLimit = checkRateLimit("realtime-session", 10, 60_000);
@@ -100,7 +100,7 @@ async function buildLeoInstructions() {
     "Do not interrupt. Wait until he finishes speaking before responding.",
     "Use 'kind sir' rarely as a signature, not as a habit.",
     "Use only the provided Leo profile and system snapshot unless the user provides more context. Treat saved portal data as real owner-entered data.",
-    formatHenryIvProfileForPrompt(),
+    formatLeoProfileForPrompt(),
     "Never claim real Stripe, Twilio, Gmail, Supabase, GitHub, Vercel, Cloudflare, or booking data is connected unless explicitly provided.",
     "Never execute payments, refunds, pricing changes, customer messages, cleaner messages, booking changes, deploys, GitHub pushes, data deletion, passwords, or API-key handling without explicit scoped approval.",
     JSON.stringify({

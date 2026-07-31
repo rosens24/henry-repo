@@ -43,7 +43,7 @@ curl http://localhost:3000/api/operating-system
 
 See:
 
-- `docs/architecture/henry-operating-system-foundation.md`
+- `docs/architecture/leo-operating-system-foundation.md`
 - `docs/PAID_SERVICES_REQUIRED.md`
 
 ## Voice and Codex Feed
@@ -60,7 +60,7 @@ Stored LEO turns are available for Codex at:
 curl http://localhost:3000/api/codex/feed
 ```
 
-On Railway, set `DATABASE_URL` to persist the feed in Postgres. Without `DATABASE_URL`, local dev stores it in `data/henry-conversation-feed.json`.
+On Railway, set `DATABASE_URL` to persist the feed in Postgres. Without `DATABASE_URL`, local development uses the legacy-compatible `data/henry-conversation-feed.json` storage path.
 
 ## Testing
 
