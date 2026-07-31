@@ -730,6 +730,9 @@ function DataInputView({ businessData, onBusinessDataChange }: { businessData: B
   const [draft, setDraft] = useState<BusinessData>(businessData);
   const [saveState, setSaveState] = useState("Ready");
   const [importState, setImportState] = useState("No import loaded");
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [googleSheetsUrl, setGoogleSheetsUrl] = useState("");
+  const [importPreview, setImportPreview] = useState<Record<string, number> | null>(null);
 
   async function saveBusinessData() {
     setSaveState("Saving...");
@@ -753,25 +756,42 @@ function DataInputView({ businessData, onBusinessDataChange }: { businessData: B
     }
   }
 
-  async function importWorkbook(file: File | null) {
-    if (!file) return;
-    setImportState("Importing...");
+  async function runSpreadsheetImport(mode: "preview" | "import") {
+    if (!importFile && !googleSheetsUrl.trim()) {
+      setImportState("Choose an .xlsx file or paste a Google Sheets URL");
+      return;
+    }
+    setImportState(mode === "preview" ? "Reading spreadsheet..." : "Importing confirmed rows...");
 
     try {
       const formData = new FormData();
-      formData.append("file", file);
+      if (importFile) formData.append("file", importFile);
+      if (!importFile && googleSheetsUrl.trim()) formData.append("googleSheetsUrl", googleSheetsUrl.trim());
+      formData.append("mode", mode);
       const response = await fetch("/api/business-data/import", { method: "POST", body: formData });
+      const result = (await response.json()) as { data?: BusinessData; summary?: Record<string, number>; totalRows?: number; source?: string; error?: string };
 
       if (!response.ok) {
-        throw new Error("Import failed.");
+        throw new Error(result.error || "Import failed.");
       }
 
-      const result = (await response.json()) as { data: BusinessData; summary: Record<string, number> };
-      setDraft(result.data);
-      onBusinessDataChange(result.data);
-      setImportState(`Imported ${Object.values(result.summary).reduce((total, value) => total + value, 0)} rows`);
-    } catch {
-      setImportState("Import failed");
+      if (mode === "preview" && result.summary) {
+        setImportPreview(result.summary);
+        setImportState(`Preview ready: ${result.totalRows ?? 0} recognized rows from ${result.source === "google_sheets" ? "Google Sheets" : "Excel"}`);
+        return;
+      }
+
+      if (result.data) {
+        setDraft(result.data);
+        onBusinessDataChange(result.data);
+        setImportPreview(null);
+        setImportFile(null);
+        setGoogleSheetsUrl("");
+        setImportState(`Imported ${result.totalRows ?? 0} rows`);
+      }
+    } catch (error) {
+      setImportPreview(null);
+      setImportState(error instanceof Error ? error.message : "Import failed");
     }
   }
 
@@ -811,8 +831,13 @@ function DataInputView({ businessData, onBusinessDataChange }: { businessData: B
           </button>
           <label className="data-rail flex cursor-pointer items-center gap-2 rounded-md border border-zinc-300/25 bg-zinc-200/10 px-4 py-2 text-sm font-semibold text-zinc-50">
             <Upload className="size-4" />
-            Import Excel
-            <input type="file" accept=".xlsx" className="sr-only" onChange={(event) => void importWorkbook(event.target.files?.[0] ?? null)} />
+            {importFile ? importFile.name : "Choose Excel"}
+            <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={(event) => {
+              setImportFile(event.target.files?.[0] ?? null);
+              setGoogleSheetsUrl("");
+              setImportPreview(null);
+              setImportState(event.target.files?.[0]?.name || "No import loaded");
+            }} />
           </label>
           <a
             href="/api/business-data/export"
@@ -824,18 +849,65 @@ function DataInputView({ businessData, onBusinessDataChange }: { businessData: B
           <span className="text-xs uppercase tracking-[0.16em] text-zinc-400">{saveState}</span>
           <span className="text-xs uppercase tracking-[0.16em] text-zinc-500">{importState}</span>
         </div>
+        <div className="mt-3 grid gap-2 rounded-lg border border-cyan-300/15 bg-black/35 p-3">
+          <label className="grid gap-2 text-sm text-zinc-300">
+            Google Sheets URL
+            <input
+              type="url"
+              value={googleSheetsUrl}
+              onChange={(event) => {
+                setGoogleSheetsUrl(event.target.value);
+                setImportFile(null);
+                setImportPreview(null);
+              }}
+              placeholder="https://docs.google.com/spreadsheets/d/..."
+              className="rounded-md border border-cyan-300/20 bg-black/60 px-3 py-2 text-white outline-none placeholder:text-zinc-600 focus:border-cyan-200/50"
+            />
+          </label>
+          <p className="text-xs text-zinc-500">For now, set General access to “Anyone with the link.” LEO reads the exact workbook URL only.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => void runSpreadsheetImport("preview")} className="rounded-md border border-cyan-300/25 bg-cyan-300/10 px-4 py-2 text-sm font-semibold text-cyan-50">
+              Preview import
+            </button>
+            {importPreview ? (
+              <button type="button" onClick={() => void runSpreadsheetImport("import")} className="rounded-md border border-emerald-300/30 bg-emerald-300/15 px-4 py-2 text-sm font-semibold text-emerald-50">
+                Confirm import
+              </button>
+            ) : null}
+          </div>
+          {importPreview ? (
+            <div className="grid gap-1 text-xs text-zinc-300 sm:grid-cols-2 lg:grid-cols-3" aria-label="Import preview">
+              {Object.entries(importPreview).filter(([, count]) => count > 0).map(([section, count]) => (
+                <span key={section} className="rounded-md border border-zinc-700/50 bg-black/45 px-2 py-1.5">{importSectionLabel(section)}: {count}</span>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </HudSection>
       <HudSection title="Current Source">
         <div className="grid gap-2 text-sm text-zinc-300">
           <p>This dashboard now uses owner-entered local business data saved on this machine.</p>
           <p>Last updated: <span className="text-yellow-100">{businessData.updatedAt === defaultBusinessData.updatedAt ? "Not saved yet" : businessData.updatedAt}</span></p>
-          <p>Import workbooks with sheets named Summary, Profile, Weekly Goals, Cleaning Partners, Cleaner Leads, Real Estate, Health Checkins, or Memory.</p>
+          <p>Import Excel workbooks or public Google Sheets with tabs named Summary, Profile, Weekly Goals, Cleaning Partners, Cleaner Leads, Real Estate, Health Checkins, or Memory.</p>
           <p>Connect Stripe, Supabase, Twilio, and Gmail later to automate these fields.</p>
         </div>
         <LearningMemoryPanel draft={draft} onDraftChange={setDraft} />
       </HudSection>
     </main>
   );
+}
+
+function importSectionLabel(section: string) {
+  const labels: Record<string, string> = {
+    cleanzCrm: "Cleaning partners",
+    cleanzCleanerLeads: "Cleaner leads",
+    cedarNeckDeals: "Real estate",
+    healthCheckIns: "Health check-ins",
+    learningMemory: "Memory",
+    weeklyGoals: "Weekly goals",
+  };
+
+  return labels[section] || section;
 }
 
 function LearningMemoryPanel({ draft, onDraftChange }: { draft: BusinessData; onDraftChange: Dispatch<SetStateAction<BusinessData>> }) {
